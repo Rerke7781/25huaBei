@@ -1,0 +1,1380 @@
+/* ==================== 基础样式重置 ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Noto Sans SC', 'Noto Serif SC', serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #e8e8e8;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ==================== 主容器布局 ==================== */
+#app-container {
+    display: grid;
+    grid-template-columns: 280px 1fr 400px;
+    grid-template-rows: 1fr;
+    min-height: 100vh;
+    gap: 0;
+}
+
+/* ==================== 左侧导航栏 ==================== */
+.main-nav {
+    background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%);
+    border-right: 2px solid #8b4513;
+    padding: 2rem 1.5rem;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow-y: auto;
+}
+
+.main-nav::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="%23ffd700" opacity="0.1"/><circle cx="80" cy="40" r="0.5" fill="%23ffd700" opacity="0.1"/><circle cx="40" cy="80" r="0.8" fill="%23ffd700" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 3rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+.nav-logo i {
+    font-size: 1.8rem;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.nav-logo span {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    letter-spacing: 1px;
+}
+
+.main-nav ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.main-nav li {
+    position: relative;
+}
+
+.main-nav li a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    color: #e8e8e8;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.main-nav li a::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.main-nav li a:hover::before {
+    left: 100%;
+}
+
+.main-nav li a:hover {
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    color: #fff;
+    transform: translateX(5px);
+    box-shadow: 0 4px 15px rgba(139, 69, 19, 0.4);
+}
+
+.main-nav li[data-active="true"] a {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.main-nav li i {
+    font-size: 1.2rem;
+    width: 20px;
+    text-align: center;
+}
+
+/* 导航分割线 */
+.nav-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+    margin: 1rem 0;
+    list-style: none;
+}
+
+/* 登录链接特殊样式 */
+.main-nav li:last-child a {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    margin-top: 0.5rem;
+}
+
+.main-nav li:last-child a:hover {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+    border-color: rgba(255, 215, 0, 0.4);
+}
+
+/* ==================== 主内容区域 ==================== */
+#content-display {
+    background: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+    padding: 2rem;
+    overflow-y: auto;
+    position: relative;
+}
+
+#content-display::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><pattern id="clouds" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M50,50 Q60,40 70,50 Q80,60 70,70 Q60,80 50,70 Q40,60 50,50" fill="%23ffffff" opacity="0.03"/><path d="M120,30 Q130,20 140,30 Q150,40 140,50 Q130,60 120,50 Q110,40 120,30" fill="%23ffffff" opacity="0.03"/></pattern></defs><rect width="200" height="200" fill="url(%23clouds)"/></svg>');
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+.view-panel {
+    display: none;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.view-panel.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header {
+    margin-bottom: 2rem;
+    text-align: center;
+    position: relative;
+}
+
+.panel-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    margin-bottom: 0.5rem;
+    letter-spacing: 2px;
+}
+
+.panel-header p {
+    font-size: 1.1rem;
+    color: #b8b8b8;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* ==================== 搜索栏和工具区域 ==================== */
+.search-and-tools {
+    margin: 2rem 0;
+    background: linear-gradient(135deg, rgba(44, 24, 16, 0.8), rgba(26, 15, 10, 0.8));
+    border-radius: 15px;
+    padding: 2rem;
+    border: 2px solid rgba(255, 215, 0, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.search-section {
+    margin-bottom: 2rem;
+}
+
+.search-bar {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    background: rgba(26, 15, 10, 0.9);
+    border-radius: 25px;
+    border: 2px solid #8b4513;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.search-bar:focus-within {
+    border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    transform: scale(1.02);
+}
+
+.search-bar i {
+    position: absolute;
+    left: 1rem;
+    color: #8b4513;
+    font-size: 1.1rem;
+    z-index: 2;
+}
+
+.search-bar input {
+    flex: 1;
+    padding: 1rem 1rem 1rem 3rem;
+    border: none;
+    background: transparent;
+    color: #e8e8e8;
+    font-size: 1rem;
+    outline: none;
+}
+
+.search-bar input::placeholder {
+    color: #888;
+}
+
+.search-btn {
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.search-btn:hover {
+    background: linear-gradient(135deg, #ffed4e, #ffd700);
+    transform: scale(1.05);
+}
+
+.tools-section {
+    margin-top: 1.5rem;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1.5rem 1rem;
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 12px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.tool-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+
+.tool-btn:hover::before {
+    opacity: 0.1;
+}
+
+.tool-btn:hover {
+    transform: translateY(-5px);
+    border-color: #ffd700;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.tool-btn i {
+    font-size: 2rem;
+    color: #ffd700;
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
+
+.tool-btn:hover i {
+    transform: scale(1.1);
+    color: #ffed4e;
+}
+
+.tool-btn span {
+    color: #e8e8e8;
+    font-weight: 600;
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
+
+.tool-btn:hover span {
+    color: #fff;
+}
+
+/* ==================== 欢迎内容 ==================== */
+.welcome-content {
+    margin-top: 3rem;
+    display: flex;
+    justify-content: center;
+}
+
+.welcome-card {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    border: 2px solid rgba(255, 215, 0, 0.2);
+    max-width: 600px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-card h3 {
+    font-size: 1.8rem;
+    color: #ffd700;
+    margin-bottom: 1rem;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.welcome-card p {
+    color: #b8b8b8;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.quick-links {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.quick-links .btn {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+}
+
+/* ==================== 旅游攻略样式 ==================== */
+.travel-guides {
+    padding: 1rem;
+}
+
+.guide-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.guide-category {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.guide-category:hover {
+    border-color: #ffd700;
+    transform: translateY(-3px);
+}
+
+.guide-category i {
+    font-size: 1.5rem;
+    color: #ffd700;
+    margin-bottom: 0.5rem;
+}
+
+.guide-category span {
+    color: #e8e8e8;
+    font-size: 0.9rem;
+}
+
+.guide-item {
+    background: rgba(26, 15, 10, 0.7);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid #ffd700;
+}
+
+.guide-item i {
+    color: #ffd700;
+    margin-right: 0.5rem;
+}
+
+.guide-item h4 {
+    color: #ffd700;
+    margin-bottom: 0.5rem;
+}
+
+.guide-item p {
+    color: #b8b8b8;
+    margin: 0;
+}
+
+/* ==================== 酒店查询样式 ==================== */
+.hotel-search {
+    padding: 1rem;
+}
+
+.hotel-search-form {
+    margin-bottom: 2rem;
+}
+
+.search-group {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-group input {
+    padding: 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #8b4513;
+    background: rgba(26, 15, 10, 0.7);
+    color: #e8e8e8;
+}
+
+.search-group input:focus {
+    border-color: #ffd700;
+    outline: none;
+}
+
+.search-hotels-btn {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.search-hotels-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+}
+
+.hotel-search-results {
+    margin-top: 2rem;
+}
+
+.search-info {
+    background: rgba(26, 15, 10, 0.7);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-info p {
+    color: #b8b8b8;
+    margin: 0.5rem 0;
+}
+
+.hotel-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.hotel-item {
+    background: rgba(26, 15, 10, 0.7);
+    border-radius: 10px;
+    padding: 1rem;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.hotel-item h5 {
+    color: #ffd700;
+    margin-bottom: 0.5rem;
+}
+
+.hotel-item p {
+    color: #b8b8b8;
+    margin: 0.3rem 0;
+}
+
+/* ==================== 地图容器样式 ==================== */
+#map-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #1a0f0a;
+    z-index: 10;
+}
+
+#map-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-bottom: 2px solid rgba(255, 215, 0, 0.2);
+}
+
+#map-location-title {
+    color: #ffd700;
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+#close-map-btn {
+    background: none;
+    border: none;
+    color: #ffd700;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+#close-map-btn:hover {
+    background: rgba(255, 215, 0, 0.1);
+    transform: scale(1.1);
+}
+
+#baidu-map {
+    height: calc(100% - 200px);
+    width: 100%;
+    background: #2c1810;
+}
+
+#map-info {
+    padding: 1rem;
+    background: rgba(26, 15, 10, 0.8);
+    border-top: 1px solid rgba(255, 215, 0, 0.2);
+    height: 150px;
+    overflow-y: auto;
+}
+
+#map-coordinates,
+#map-address {
+    color: #b8b8b8;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+#map-navigation {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.nav-btn {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.nav-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+}
+
+.nav-btn i {
+    margin-right: 0.5rem;
+}
+
+/* ==================== 神话传说详情样式 ==================== */
+.story-detail {
+    background: rgba(26, 15, 10, 0.7);
+    border-radius: 15px;
+    padding: 2rem;
+    margin: 1rem 0;
+    border-left: 4px solid #ffd700;
+}
+
+.story-detail h3 {
+    color: #ffd700;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.story-detail p {
+    color: #e8e8e8;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+    text-align: justify;
+}
+
+.story-detail p:last-child {
+    margin-bottom: 0;
+}
+
+.culture-item {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.culture-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 215, 0, 0.3);
+}
+
+.culture-thumb {
+    height: 150px;
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    position: relative;
+    overflow: hidden;
+}
+
+.culture-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+/* 特定图片的定位调整 */
+.culture-thumb img[src*="guanyinpusa.jpg"] {
+    object-position: center 30%; /* 观音菩萨脸部居中 */
+}
+
+.culture-thumb img[src*="shaseng.jpg"] {
+    object-position: center 25%; /* 沙僧脸部居中 */
+}
+
+.culture-item:hover .culture-thumb img {
+    transform: scale(1.05);
+}
+
+.culture-content {
+    padding: 1.5rem;
+}
+
+.culture-content h3 {
+    color: #ffd700;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+.culture-category {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.culture-content p {
+    color: #b8b8b8;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.culture-content .btn {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* 详情页面图片定位调整 */
+.details-section img[src*="guanyinpusa.jpg"] {
+    object-position: center 30%; /* 观音菩萨脸部居中 */
+}
+
+.details-section img[src*="shaseng.jpg"] {
+    object-position: center 25%; /* 沙僧脸部居中 */
+}
+
+/* ==================== 景点网格布局 ==================== */
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.destination-card {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+}
+
+.destination-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+
+.destination-card:hover::before {
+    opacity: 0.1;
+}
+
+.destination-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    border-color: #ffd700;
+}
+
+.destination-image {
+    width: 100%;
+    height: 240px;
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.destination-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.destination-image:hover img {
+    transform: scale(1.05);
+}
+
+.destination-image::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.1));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+
+.destination-image:hover::before {
+    opacity: 1;
+}
+
+.destination-content {
+    padding: 1.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.destination-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #ffd700;
+    margin-bottom: 0.8rem;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.destination-description {
+    color: #b8b8b8;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.destination-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.tag {
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    color: #fff;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.destination-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn {
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(139, 69, 19, 0.4);
+}
+
+/* ==================== 旅游路线样式 ==================== */
+.tour-item {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border-left: 4px solid #ffd700;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.tour-item:hover {
+    transform: translateX(10px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.tour-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffd700;
+    margin-bottom: 1rem;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.tour-description {
+    color: #b8b8b8;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.tour-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #e8e8e8;
+}
+
+.detail-item i {
+    color: #ffd700;
+    width: 16px;
+}
+
+.tour-highlights,
+.tour-itinerary {
+    margin-bottom: 1.5rem;
+}
+
+.tour-highlights h4,
+.tour-itinerary h4 {
+    color: #ffd700;
+    margin-bottom: 0.8rem;
+    font-size: 1.1rem;
+}
+
+.tour-highlights ul,
+.tour-itinerary ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.tour-highlights li,
+.tour-itinerary li {
+    color: #b8b8b8;
+    margin-bottom: 0.5rem;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.tour-highlights li::before,
+.tour-itinerary li::before {
+    content: '•';
+    color: #ffd700;
+    position: absolute;
+    left: 0;
+}
+
+/* ==================== 文化内容样式 ==================== */
+.culture-item {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.culture-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.culture-thumb {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+}
+
+.culture-content h3 {
+    color: #ffd700;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.culture-category {
+    color: #8b4513;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+    display: block;
+}
+
+.culture-content p {
+    color: #b8b8b8;
+    line-height: 1.6;
+}
+
+/* ==================== 预订表单样式 ==================== */
+.booking-content {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.booking-form {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    border: 2px solid #8b4513;
+}
+
+.booking-form h3 {
+    color: #ffd700;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    color: #e8e8e8;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.8rem;
+    border: 2px solid #8b4513;
+    border-radius: 8px;
+    background: #1a0f0a;
+    color: #e8e8e8;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #ffd700;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+
+.booking-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.booking-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+/* ==================== 右侧详情面板 ==================== */
+#details-panel {
+    background: linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%);
+    border-left: 2px solid #8b4513;
+    padding: 2rem;
+    overflow-y: auto;
+    position: relative;
+    display: none;
+}
+
+#details-panel.active {
+    display: block;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+#close-details-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: #ffd700;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+#close-details-btn:hover {
+    background: rgba(255, 215, 0, 0.2);
+    transform: scale(1.1);
+}
+
+#details-content {
+    margin-top: 2rem;
+}
+
+.details-section {
+    margin-bottom: 2rem;
+}
+
+.details-section h3 {
+    color: #ffd700;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.details-section p {
+    color: #b8b8b8;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.details-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.details-actions .btn {
+    flex: 1;
+    justify-content: center;
+}
+
+/* ==================== 景点卡片样式 ==================== */
+.attraction-card, .route-card, .culture-card {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 2px solid rgba(255, 215, 0, 0.1);
+    transition: all 0.3s ease;
+    margin-bottom: 1.5rem;
+}
+
+.attraction-card:hover, .route-card:hover, .culture-card:hover {
+    border-color: rgba(255, 215, 0, 0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+.attraction-icon {
+    font-size: 3rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.attraction-card h3, .route-card h3, .culture-card h3 {
+    color: #ffd700;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+.attraction-card p, .route-card p, .culture-card p {
+    color: #b8b8b8;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.attraction-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.tag {
+    background: rgba(255, 215, 0, 0.2);
+    color: #ffd700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.route-info {
+    margin-bottom: 1rem;
+}
+
+.duration {
+    color: #8b4513;
+    font-size: 0.9rem;
+}
+
+.route-highlights {
+    margin-bottom: 1rem;
+}
+
+.route-highlights h4 {
+    color: #ffd700;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.route-highlights ul {
+    list-style: none;
+    padding: 0;
+}
+
+.route-highlights li {
+    color: #b8b8b8;
+    padding: 0.2rem 0;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.route-highlights li::before {
+    content: "•";
+    color: #ffd700;
+    position: absolute;
+    left: 0;
+}
+
+.culture-category {
+    background: rgba(139, 69, 19, 0.3);
+    color: #cd853f;
+    padding: 0.2rem 0.6rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+}
+
+/* 内容网格布局 */
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    padding: 2rem 0;
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 1200px) {
+    #app-container {
+        grid-template-columns: 250px 1fr 350px;
+    }
+}
+
+@media (max-width: 968px) {
+    #app-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+    
+    .main-nav {
+        padding: 1rem;
+    }
+    
+    .main-nav ul {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 0.5rem;
+    }
+    
+    .main-nav li a {
+        white-space: nowrap;
+        padding: 0.8rem 1rem;
+    }
+    
+    #details-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1000;
+        border-left: none;
+    }
+}
+
+@media (max-width: 768px) {
+    #content-display {
+        padding: 1rem;
+    }
+    
+    .content-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .panel-header h1 {
+        font-size: 2rem;
+    }
+    
+    .destination-card {
+        margin-bottom: 1rem;
+    }
+    
+    .destination-image {
+        height: 200px;
+    }
+    
+    .culture-item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .culture-thumb {
+        align-self: center;
+    }
+    
+    .details-actions {
+        flex-direction: column;
+    }
+}
+
+/* ==================== 滚动条样式 ==================== */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a0f0a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #8b4513, #cd853f);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+}

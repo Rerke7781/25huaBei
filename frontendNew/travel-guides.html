@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游攻略 - 晋游智绘</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== 基础样式 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Noto Serif SC', serif;
+            background: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ==================== 头部导航 ==================== */
+        .header {
+            background: #fff;
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #d4af37;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #d4af37;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            color: #fff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #c9a961, #d4af37);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* ==================== 主要内容 ==================== */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 600;
+        }
+
+        /* ==================== 搜索区域 ==================== */
+        .search-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 2px solid #d4af37;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-title {
+            color: #d4af37;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            color: #1a1a1a;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            color: #fff;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-tab.active,
+        .filter-tab:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #d4af37;
+            color: #b8860b;
+            font-weight: 600;
+        }
+
+        /* ==================== 攻略分类 ==================== */
+        .guides-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid #d4af37;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-card:hover {
+            border-color: #d4af37;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.2);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .category-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .category-icon i {
+            font-size: 1.5rem;
+            color: #fff;
+        }
+
+        .category-title {
+            color: #d4af37;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .category-description {
+            color: #333;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .guide-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .guide-item {
+            background: #fff;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid #d4af37;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .guide-item:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-left-color: #d4af37;
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .guide-item h4 {
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .guide-item p {
+            color: #222;
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        /* ==================== 搜索结果 ==================== */
+        .search-results {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .results-title {
+            color: #d4af37;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #d4af37;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card:hover {
+            border-color: #d4af37;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.2);
+        }
+
+        .result-card h3 {
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .result-card p {
+            color: #222;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .result-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .result-tag {
+            background: rgba(212, 175, 55, 0.2);
+            color: #b8860b;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .filter-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .guides-categories {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .back-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i class="fas fa-mountain"></i>
+                <span>晋游智绘</span>
+            </a>
+            <a href="/" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                返回首页
+            </a>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="main-container">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h1 class="page-title">📚 山西文化攻略</h1>
+            <p class="page-subtitle">专业的山西文化旅游攻略指南，帮你规划完美的文化之旅</p>
+        </div>
+
+        <!-- 搜索区域 -->
+        <div class="search-section">
+            <h2 class="search-title">🔍 搜索攻略</h2>
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索山西景点、文化遗产、特色美食...">
+                <button class="search-btn" onclick="searchGuides()">
+                    <i class="fas fa-search"></i>
+                    搜索
+                </button>
+            </div>
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-category="all">全部</button>
+                <button class="filter-tab" data-category="destinations">目的地</button>
+                <button class="filter-tab" data-category="attractions">景点</button>
+                <button class="filter-tab" data-category="food">美食</button>
+                <button class="filter-tab" data-category="transport">交通</button>
+                <button class="filter-tab" data-category="accommodation">住宿</button>
+            </div>
+        </div>
+
+        <!-- 攻略分类 -->
+        <div class="guides-categories">
+            <!-- 目的地攻略 -->
+            <div class="category-card">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h2 class="category-title">目的地攻略</h2>
+                </div>
+                <p class="category-description">精选热门旅游目的地，提供详细的旅行指南</p>
+                <ul class="guide-list">
+                    <li class="guide-item" onclick="showGuideDetail('beijing')">
+                        <h4>🏛️ 北京攻略</h4>
+                        <p>故宫、天安门、长城等经典景点游览指南</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('shanghai')">
+                        <h4>🌆 上海攻略</h4>
+                        <p>外滩、迪士尼、豫园等现代都市游</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('chengdu')">
+                        <h4>🐼 成都攻略</h4>
+                        <p>大熊猫基地、宽窄巷子、火锅美食</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('xian')">
+                        <h4>🏺 西安攻略</h4>
+                        <p>兵马俑、大雁塔、回民街文化游</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 景点攻略 -->
+            <div class="category-card">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <i class="fas fa-mountain"></i>
+                    </div>
+                    <h2 class="category-title">景点攻略</h2>
+                </div>
+                <p class="category-description">热门景点详细攻略，包含门票、交通、游览建议</p>
+                <ul class="guide-list">
+                    <li class="guide-item" onclick="showGuideDetail('huangshan')">
+                        <h4>⛰️ 黄山攻略</h4>
+                        <p>日出云海、奇松怪石、最佳游览路线</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('jiuzhaigou')">
+                        <h4>🏞️ 九寨沟攻略</h4>
+                        <p>五彩池、瀑布群、最佳摄影点</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('zhangjiajie')">
+                        <h4>🌄 张家界攻略</h4>
+                        <p>天门山、玻璃栈道、阿凡达取景地</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('lijiang')">
+                        <h4>🏘️ 丽江攻略</h4>
+                        <p>古城、玉龙雪山、纳西文化</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 美食攻略 -->
+            <div class="category-card">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h2 class="category-title">美食攻略</h2>
+                </div>
+                <p class="category-description">各地特色美食推荐，从街头小吃到米其林餐厅</p>
+                <ul class="guide-list">
+                    <li class="guide-item" onclick="showGuideDetail('beijing-food')">
+                        <h4>🍜 北京美食</h4>
+                        <p>烤鸭、炸酱面、豆汁、糖葫芦</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('sichuan-food')">
+                        <h4>🌶️ 川菜攻略</h4>
+                        <p>火锅、麻婆豆腐、宫保鸡丁</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('cantonese-food')">
+                        <h4>🥟 粤菜攻略</h4>
+                        <p>早茶、白切鸡、叉烧包</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('street-food')">
+                        <h4>🍢 街头美食</h4>
+                        <p>各地特色小吃、夜市推荐</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 交通攻略 -->
+            <div class="category-card">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <i class="fas fa-plane"></i>
+                    </div>
+                    <h2 class="category-title">交通攻略</h2>
+                </div>
+                <p class="category-description">交通出行指南，包含机票、火车票、当地交通</p>
+                <ul class="guide-list">
+                    <li class="guide-item" onclick="showGuideDetail('flight-guide')">
+                        <h4>✈️ 机票攻略</h4>
+                        <p>特价机票、航空公司选择、行李规定</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('train-guide')">
+                        <h4>🚄 火车攻略</h4>
+                        <p>高铁、动车、普通列车选择</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('local-transport')">
+                        <h4>🚌 当地交通</h4>
+                        <p>地铁、公交、出租车、共享单车</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('car-rental')">
+                        <h4>🚗 租车攻略</h4>
+                        <p>租车公司、驾照要求、保险选择</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 住宿攻略 -->
+            <div class="category-card">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <i class="fas fa-bed"></i>
+                    </div>
+                    <h2 class="category-title">住宿攻略</h2>
+                </div>
+                <p class="category-description">住宿选择指南，从青旅到五星级酒店</p>
+                <ul class="guide-list">
+                    <li class="guide-item" onclick="showGuideDetail('hotel-booking')">
+                        <h4>🏨 酒店预订</h4>
+                        <p>预订平台、价格比较、取消政策</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('hostel-guide')">
+                        <h4>🏠 青旅攻略</h4>
+                        <p>青年旅社选择、安全注意事项</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('bnb-guide')">
+                        <h4>🏡 民宿攻略</h4>
+                        <p>Airbnb、途家等民宿平台使用</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('location-guide')">
+                        <h4>📍 位置选择</h4>
+                        <p>住宿位置选择、交通便利性</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 实用攻略 -->
+            <div class="category-card">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h2 class="category-title">实用攻略</h2>
+                </div>
+                <p class="category-description">旅行必备知识，让你的旅行更顺利</p>
+                <ul class="guide-list">
+                    <li class="guide-item" onclick="showGuideDetail('packing-guide')">
+                        <h4>🎒 打包攻略</h4>
+                        <p>行李清单、打包技巧、重量控制</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('budget-guide')">
+                        <h4>💰 预算攻略</h4>
+                        <p>费用规划、省钱技巧、汇率兑换</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('safety-guide')">
+                        <h4>🛡️ 安全攻略</h4>
+                        <p>旅行安全、保险选择、紧急联系</p>
+                    </li>
+                    <li class="guide-item" onclick="showGuideDetail('photo-guide')">
+                        <h4>📸 摄影攻略</h4>
+                        <p>拍照技巧、最佳拍摄点、设备选择</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 搜索结果 -->
+        <div class="search-results" id="searchResults">
+            <h2 class="results-title">搜索结果</h2>
+            <div class="results-grid" id="resultsGrid">
+                <!-- 搜索结果将在这里显示 -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+            setupEventListeners();
+        });
+
+        function initializePage() {
+            // 设置默认焦点
+            document.getElementById('searchInput').focus();
+        }
+
+        function setupEventListeners() {
+            // 搜索输入框回车事件
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchGuides();
+                }
+            });
+
+            // 筛选标签点击事件
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有active类
+                    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                    // 添加active类到当前标签
+                    this.classList.add('active');
+                    
+                    // 根据分类筛选内容
+                    const category = this.dataset.category;
+                    filterGuidesByCategory(category);
+                });
+            });
+        }
+
+        // ==================== 搜索功能 ====================
+        function searchGuides() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            if (!searchTerm) {
+                alert('请输入搜索关键词');
+                return;
+            }
+
+            const results = performSearch(searchTerm);
+            displaySearchResults(results);
+        }
+
+        function performSearch(searchTerm) {
+            // 模拟搜索结果
+            const allGuides = [
+                { title: '北京旅游攻略', category: 'destinations', tags: ['北京', '故宫', '长城'], description: '北京经典景点游览指南，包含故宫、天安门、长城等必游景点' },
+                { title: '上海美食攻略', category: 'food', tags: ['上海', '美食', '小吃'], description: '上海特色美食推荐，从本帮菜到街头小吃' },
+                { title: '黄山登山攻略', category: 'attractions', tags: ['黄山', '登山', '日出'], description: '黄山登山路线、最佳观日出地点、住宿推荐' },
+                { title: '成都火锅攻略', category: 'food', tags: ['成都', '火锅', '川菜'], description: '成都火锅店推荐、点菜技巧、辣度选择' },
+                { title: '西安兵马俑攻略', category: 'attractions', tags: ['西安', '兵马俑', '历史'], description: '兵马俑参观指南、最佳游览时间、讲解服务' },
+                { title: '九寨沟摄影攻略', category: 'attractions', tags: ['九寨沟', '摄影', '自然'], description: '九寨沟最佳摄影点、拍摄技巧、最佳季节' },
+                { title: '丽江古城攻略', category: 'destinations', tags: ['丽江', '古城', '纳西'], description: '丽江古城游览指南、纳西文化体验、住宿推荐' },
+                { title: '张家界玻璃栈道攻略', category: 'attractions', tags: ['张家界', '玻璃栈道', '刺激'], description: '张家界玻璃栈道体验、安全注意事项、拍照技巧' }
+            ];
+
+            return allGuides.filter(guide => 
+                guide.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                guide.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                guide.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
+            );
+        }
+
+        function displaySearchResults(results) {
+            const resultsContainer = document.getElementById('searchResults');
+            const resultsGrid = document.getElementById('resultsGrid');
+
+            if (results.length === 0) {
+                resultsGrid.innerHTML = '<p style="text-align: center; color: #b8b8b8; grid-column: 1 / -1;">没有找到相关攻略，请尝试其他关键词</p>';
+            } else {
+                resultsGrid.innerHTML = results.map(guide => `
+                    <div class="result-card">
+                        <h3>${guide.title}</h3>
+                        <p>${guide.description}</p>
+                        <div class="result-tags">
+                            ${guide.tags.map(tag => `<span class="result-tag">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            resultsContainer.style.display = 'block';
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== 分类筛选 ====================
+        function filterGuidesByCategory(category) {
+            if (category === 'all') {
+                // 显示所有分类卡片
+                document.querySelectorAll('.category-card').forEach(card => {
+                    card.style.display = 'block';
+                });
+                document.getElementById('searchResults').style.display = 'none';
+            } else {
+                // 隐藏所有分类卡片
+                document.querySelectorAll('.category-card').forEach(card => {
+                    card.style.display = 'none';
+                });
+                
+                // 根据分类显示相关内容
+                const categoryMap = {
+                    'destinations': 0,
+                    'attractions': 1,
+                    'food': 2,
+                    'transport': 3,
+                    'accommodation': 4
+                };
+                
+                const cardIndex = categoryMap[category];
+                if (cardIndex !== undefined) {
+                    document.querySelectorAll('.category-card')[cardIndex].style.display = 'block';
+                }
+            }
+        }
+
+        // ==================== 攻略详情 ====================
+        function showGuideDetail(guideId) {
+            // 这里可以显示攻略的详细内容
+            const guideDetails = {
+                'beijing': {
+                    title: '北京旅游攻略',
+                    content: '北京是中国的首都，拥有丰富的历史文化遗产...'
+                },
+                'shanghai': {
+                    title: '上海旅游攻略',
+                    content: '上海是中国的经济中心，现代化程度很高...'
+                },
+                'chengdu': {
+                    title: '成都旅游攻略',
+                    content: '成都是四川省的省会，以美食和熊猫闻名...'
+                },
+                'xian': {
+                    title: '西安旅游攻略',
+                    content: '西安是古都长安，拥有深厚的历史文化底蕴...'
+                }
+            };
+
+            const guide = guideDetails[guideId];
+            if (guide) {
+                alert(`${guide.title}\n\n${guide.content}`);
+            } else {
+                alert('攻略详情正在整理中，敬请期待！');
+            }
+        }
+    </script>
+</body>
+</html>

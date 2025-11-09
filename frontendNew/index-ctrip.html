@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晋游智绘 - 山西文化深度游规划助手</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== 基础样式重置 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ==================== 顶部灰色导航条 ==================== */
+        .top-bar {
+            background: #666;
+            color: #fff;
+            font-size: 0.85rem;
+            padding: 0.5rem 0;
+        }
+
+        .top-bar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar-left {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .top-bar-link {
+            color: #fff;
+            transition: color 0.3s;
+        }
+
+        .top-bar-link:hover {
+            color: #ffd700;
+        }
+
+        .top-bar-right {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        /* ==================== 主导航栏 ==================== */
+        .main-header {
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ffd700;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            color: #333;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .nav-link:hover {
+            color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .nav-link.active {
+            color: #ffd700;
+        }
+
+        .user-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .login-btn {
+            background: transparent;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .login-btn:hover {
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+
+        .register-btn {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a0f0a;
+        }
+
+        .register-btn:hover {
+            background: linear-gradient(135deg, #ffed4e, #ffd700);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        /* ==================== 搜索区域 ==================== */
+        .search-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 3rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="%23ffd700" opacity="0.1"/><circle cx="80" cy="40" r="0.5" fill="%23ffd700" opacity="0.1"/><circle cx="40" cy="80" r="0.8" fill="%23ffd700" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .search-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .search-title {
+            text-align: center;
+            color: #ffd700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-subtitle {
+            text-align: center;
+            color: #e8e8e8;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* ==================== 多标签搜索框 ==================== */
+        .search-tabs {
+            background: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid #ffd700;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .search-tab {
+            flex: 1;
+            padding: 1.2rem 1.5rem;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-right: 1px solid #ddd;
+            position: relative;
+        }
+
+        .search-tab:last-child {
+            border-right: none;
+        }
+
+        .search-tab:hover {
+            background: #fff;
+            color: #ffd700;
+        }
+
+        .search-tab.active {
+            background: #fff;
+            color: #ffd700;
+            border-bottom: 3px solid #ffd700;
+            margin-bottom: -2px;
+        }
+
+        .search-tab i {
+            margin-right: 0.5rem;
+        }
+
+        .search-form-container {
+            background: white;
+            border-radius: 0 0 10px 10px;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-form {
+            display: none;
+        }
+
+        .search-form.active {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+        }
+
+        .search-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a0f0a;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .search-submit:hover {
+            background: linear-gradient(135deg, #ffed4e, #ffd700);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        /* ==================== 轮播Banner ==================== */
+        .banner-section {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .banner-slider {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            height: 400px;
+        }
+
+        .banner-slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .banner-slide.active {
+            display: block;
+        }
+
+        .banner-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .banner-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            padding: 2rem;
+            color: white;
+        }
+
+        .banner-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #ffd700;
+        }
+
+        .banner-desc {
+            font-size: 1.1rem;
+        }
+
+        .banner-dots {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .banner-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .banner-dot.active {
+            background: #ffd700;
+            width: 30px;
+            border-radius: 6px;
+        }
+
+        /* ==================== 快捷功能入口 ==================== */
+        .quick-functions {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .functions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .function-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .function-item:hover {
+            background: rgba(255, 215, 0, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .function-item i {
+            font-size: 2.5rem;
+            color: #ffd700;
+            margin-bottom: 0.5rem;
+        }
+
+        .function-item span {
+            display: block;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        /* ==================== 内容区域 ==================== */
+        .content-section {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            color: #ffd700;
+        }
+
+        .section-more {
+            color: #ffd700;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .section-more:hover {
+            text-decoration: underline;
+        }
+
+        /* ==================== 特惠专区 ==================== */
+        .promo-section {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .promo-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .promo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.2);
+        }
+
+        .promo-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 10;
+        }
+
+        .promo-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .promo-image-grid {
+            display: grid;
+            width: 100%;
+            height: 200px;
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            gap: 2px;
+            background: #fff;
+        }
+
+        .promo-image-grid img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .promo-image-grid.image-count-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .promo-image-grid.image-count-3 {
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 1fr;
+        }
+
+        .promo-image-grid.image-count-4 {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        .promo-image-grid.image-count-5 {
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 1fr;
+        }
+
+        .promo-image-vertical {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: 200px;
+            gap: 4px;
+        }
+
+        .promo-image-vertical img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .promo-info {
+            padding: 1.5rem;
+        }
+
+        .promo-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .promo-desc {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .promo-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .promo-tag {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .promo-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .price-current {
+            color: #ff6b6b;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .price-original {
+            color: #999;
+            font-size: 1rem;
+            text-decoration: line-through;
+            margin-left: 0.5rem;
+        }
+
+        .price-label {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .promo-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a0f0a;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .promo-btn:hover {
+            background: linear-gradient(135deg, #ffed4e, #ffd700);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        /* ==================== 景点卡片 ==================== */
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .attraction-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .attraction-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.2);
+        }
+
+        .attraction-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .attraction-info {
+            padding: 1.2rem;
+        }
+
+        .attraction-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .attraction-desc {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .attraction-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .attraction-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            color: #ffd700;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .price-label {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .book-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a0f0a;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .book-btn:hover {
+            background: linear-gradient(135deg, #ffed4e, #ffd700);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        /* ==================== 路线卡片 ==================== */
+        .routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .route-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), rgba(255, 215, 0, 0.02));
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .route-card:hover {
+            border-color: #ffd700;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .route-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .route-title i {
+            color: #ffd700;
+        }
+
+        .route-desc {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .route-highlights {
+            background: rgba(255, 215, 0, 0.05);
+            border-left: 3px solid #ffd700;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+        }
+
+        .route-highlights h4 {
+            color: #ffd700;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .route-highlights ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .route-highlights li {
+            color: #666;
+            padding: 0.3rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .route-highlights li::before {
+            content: '▸';
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .route-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .route-duration {
+            color: #ffd700;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        /* ==================== 底部 ==================== */
+        .footer {
+            background: linear-gradient(135deg, #2c1810 0%, #1a0f0a 100%);
+            color: #e8e8e8;
+            padding: 3rem 2rem;
+            margin-top: 3rem;
+            border-top: 3px solid #ffd700;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-column h4 {
+            color: #ffd700;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-link {
+            color: #e8e8e8;
+            transition: color 0.3s;
+        }
+
+        .footer-link:hover {
+            color: #ffd700;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        /* ==================== 文化详情弹窗 ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            max-width: 860px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            backdrop-filter: blur(8px);
+            animation: modalIn 0.18s ease-out;
+        }
+        @keyframes modalIn { from { transform: translateY(8px); opacity: 0.8; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 2px solid #d4af37;
+        }
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .modal-title i {
+            color: #d4af37;
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .modal-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 1rem;
+            padding: 1rem 1.25rem 1.25rem 1.25rem;
+        }
+        .modal-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .modal-text {
+            color: #444;
+            line-height: 1.8;
+        }
+        .modal-tags {
+            margin-top: 0.75rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .modal-tag {
+            background: rgba(212, 175, 55, 0.12);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+        }
+        @media (max-width: 768px) {
+            .modal-content { grid-template-columns: 1fr; }
+            .modal-image { height: 180px; }
+        }
+
+        /* ==================== 路线预览弹窗 ==================== */
+        .route-modal .modal {
+            max-width: 1200px;
+        }
+        .route-preview {
+            padding: 1rem 1.25rem 1.25rem 1.25rem;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 1rem;
+        }
+        .route-titlebar {
+            font-weight: 700;
+            color: #333;
+        }
+        .route-timeline { display: none; }
+        .route-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+            gap: 0.4rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .route-dot {
+            width: 16px;
+            height: 16px;
+            background: #ffd700;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.6);
+        }
+        .route-node.active .route-dot {
+            background: #ffb400;
+        }
+        .route-connector {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #ffd700, rgba(255,215,0,0.4));
+            min-width: 24px;
+        }
+        .route-node-name {
+            font-size: 0.9rem;
+            color: #333;
+            white-space: nowrap;
+        }
+        .route-matrix {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 12px;
+            padding: 1rem;
+            height: 420px;
+        }
+        .route-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .route-items {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            z-index: 1;
+        }
+        .route-nodes {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+        .route-node-marker {
+            position: absolute;
+            width: 150px;
+            height: 110px;
+            border-radius: 50% / 42%;
+            border: 4px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), 0 0 0 4px rgba(255, 215, 0, 0.35);
+            overflow: hidden;
+            backdrop-filter: blur(6px);
+            background: rgba(255, 255, 255, 0.45);
+        }
+        .route-node-marker img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(0.6px) saturate(0.95);
+            transform: scale(1.05);
+        }
+        .route-info {
+            position: absolute;
+            max-width: 240px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            padding: 0.6rem 0.75rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+        }
+        .route-info-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+        .route-info-text {
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .route-float-card {
+            position: absolute;
+            width: 260px;
+            max-width: 40vw;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 10px;
+            padding: 0.75rem;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+        }
+        .route-float-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; filter: blur(0.6px) saturate(0.95); }
+        .route-float-title { font-weight: 700; color: #333; margin: 0.5rem 0 0.25rem; }
+        .route-float-desc { color: #444; font-size: 0.95rem; line-height: 1.6; }
+        .route-item {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 10px;
+            padding: 0.75rem;
+            backdrop-filter: blur(6px);
+        }
+        .route-item-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 8px;
+            filter: blur(1px) saturate(0.95);
+        }
+        .route-item-title { font-weight: 700; color: #333; margin: 0.5rem 0 0.25rem; }
+        .route-item-desc { color: #444; font-size: 0.95rem; line-height: 1.6; }
+        .route-curves {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .route-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+        .btn-secondary {
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #333;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a0f0a;
+            border: none;
+            padding: 0.8rem 1.4rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+        @media (max-width: 768px) {
+            .route-items { grid-template-columns: 1fr; }
+            .route-item-image { height: 140px; }
+        }
+
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 768px) {
+            .top-bar-container,
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .search-tabs {
+                flex-wrap: wrap;
+            }
+
+            .search-tab {
+                flex: 1 1 50%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .attractions-grid,
+            .routes-grid,
+            .promo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部灰色导航条 -->
+    <div class="top-bar">
+        <div class="top-bar-container">
+            <div class="top-bar-left">
+                <a href="#" class="top-bar-link">网站导航</a>
+                <a href="#" class="top-bar-link">手机App</a>
+                <a href="#" class="top-bar-link">客服中心</a>
+            </div>
+            <div class="top-bar-right">
+                <a href="login.html" class="top-bar-link">登录</a>
+                <span>|</span>
+                <a href="login.html" class="top-bar-link">注册</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主导航栏 -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo-section">
+                <a href="/" class="logo">
+                    <i class="fas fa-mountain"></i>
+                    <span>晋游智绘</span>
+                </a>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="/" class="nav-link active">
+                            <i class="fas fa-home"></i> 首页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#attractions" class="nav-link">
+                            <i class="fas fa-mountain"></i> 山西胜景
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#routes" class="nav-link">
+                            <i class="fas fa-route"></i> 文化路线
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#culture" class="nav-link">
+                            <i class="fas fa-temple-buddhist"></i> 晋文化
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/travel-guides" class="nav-link">
+                            <i class="fas fa-book-open"></i> 旅游攻略
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="user-section">
+                <a href="/login" class="user-btn login-btn">登录</a>
+                <a href="/login" class="user-btn register-btn">注册</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 搜索区域 -->
+    <section class="search-section">
+        <div class="search-container">
+            <h1 class="search-title">探索三晋大地 · 感受千年文化</h1>
+            <p class="search-subtitle">山西文化深度游规划助手，开启你的晋文化探索之旅</p>
+
+            <!-- 多标签搜索框 -->
+            <div class="search-tabs">
+                <button class="search-tab active" onclick="switchSearchTab('hotel')">
+                    <i class="fas fa-hotel"></i> 酒店
+                </button>
+                <button class="search-tab" onclick="switchSearchTab('train')">
+                    <i class="fas fa-train"></i> 火车票
+                </button>
+                <button class="search-tab" onclick="switchSearchTab('ticket')">
+                    <i class="fas fa-ticket-alt"></i> 景点门票
+                </button>
+                <button class="search-tab" onclick="switchSearchTab('route')">
+                    <i class="fas fa-route"></i> 旅游路线
+                </button>
+            </div>
+
+            <div class="search-form-container">
+                <!-- 酒店搜索表单 -->
+                <form class="search-form active" id="hotelForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>入住城市</label>
+                            <input type="text" placeholder="如：太原、平遥" value="太原">
+                        </div>
+                        <div class="form-group">
+                            <label>入住日期</label>
+                            <input type="date" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>离店日期</label>
+                            <input type="date" value="">
+                        </div>
+                    </div>
+                    <button type="button" class="search-submit" onclick="searchHotel()">
+                        <i class="fas fa-search"></i> 搜索酒店
+                    </button>
+                </form>
+
+                <!-- 火车票搜索表单 -->
+                <form class="search-form" id="trainForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>出发城市</label>
+                            <input type="text" placeholder="如：北京" value="北京">
+                        </div>
+                        <div class="form-group">
+                            <label>到达城市</label>
+                            <input type="text" placeholder="如：太原" value="太原">
+                        </div>
+                        <div class="form-group">
+                            <label>出发日期</label>
+                            <input type="date" value="">
+                        </div>
+                    </div>
+                    <button type="button" class="search-submit" onclick="searchTrain()">
+                        <i class="fas fa-search"></i> 查询车次
+                    </button>
+                </form>
+
+                <!-- 景点门票搜索表单 -->
+                <form class="search-form" id="ticketForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>目的地</label>
+                            <input type="text" placeholder="如：平遥古城" value="平遥古城">
+                        </div>
+                        <div class="form-group">
+                            <label>游玩日期</label>
+                            <input type="date" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>门票类型</label>
+                            <select>
+                                <option>成人票</option>
+                                <option>学生票</option>
+                                <option>儿童票</option>
+                                <option>套票</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="search-submit" onclick="searchTicket()">
+                        <i class="fas fa-search"></i> 查询门票
+                    </button>
+                </form>
+
+                <!-- 旅游路线搜索表单 -->
+                <form class="search-form" id="routeForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>出发地</label>
+                            <input type="text" placeholder="如：北京" value="北京">
+                        </div>
+                        <div class="form-group">
+                            <label>目的地</label>
+                            <input type="text" placeholder="如：山西" value="山西">
+                        </div>
+                        <div class="form-group">
+                            <label>出行天数</label>
+                            <select>
+                                <option>不限</option>
+                                <option>1-3天</option>
+                                <option>4-7天</option>
+                                <option>8天以上</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="search-submit" onclick="searchRoute()">
+                        <i class="fas fa-search"></i> 搜索路线
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 轮播Banner -->
+    <section class="banner-section">
+        <div class="banner-slider">
+            <div class="banner-slide active">
+                <img src="/frontendNew/images/pingyaogucheng.jpg" alt="平遥古城">
+                <div class="banner-content">
+                    <h2 class="banner-title">平遥古城</h2>
+                    <p class="banner-desc">世界文化遗产，保存完整的明清古城，晋商文化发源地</p>
+                </div>
+            </div>
+            <div class="banner-slide">
+                <img src="/frontendNew/images/yungangshiku.jpg" alt="云冈石窟">
+                <div class="banner-content">
+                    <h2 class="banner-title">云冈石窟</h2>
+                    <p class="banner-desc">中国四大石窟之一，北魏皇室开凿的佛教石窟群</p>
+                </div>
+            </div>
+            <div class="banner-slide">
+                <img src="/frontendNew/images/wutaishan.jpg" alt="五台山">
+                <div class="banner-content">
+                    <h2 class="banner-title">五台山</h2>
+                    <p class="banner-desc">中国四大佛教名山之首，文殊菩萨道场</p>
+                </div>
+            </div>
+            <div class="banner-dots">
+                <span class="banner-dot active" onclick="showBannerSlide(0)"></span>
+                <span class="banner-dot" onclick="showBannerSlide(1)"></span>
+                <span class="banner-dot" onclick="showBannerSlide(2)"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 快捷功能入口 -->
+    <section class="quick-functions">
+        <div class="functions-grid">
+            <a href="/student-planning" class="function-item">
+                <i class="fas fa-graduation-cap"></i>
+                <span>大学生规划</span>
+            </a>
+            <a href="#" class="function-item" onclick="switchSearchTab('train'); document.querySelector('.search-section').scrollIntoView({behavior: 'smooth'});">
+                <i class="fas fa-train"></i>
+                <span>火车票</span>
+            </a>
+            <a href="#" class="function-item" onclick="switchSearchTab('hotel'); document.querySelector('.search-section').scrollIntoView({behavior: 'smooth'});">
+                <i class="fas fa-hotel"></i>
+                <span>酒店住宿</span>
+            </a>
+            <a href="#" class="function-item" onclick="switchSearchTab('ticket'); document.querySelector('.search-section').scrollIntoView({behavior: 'smooth'});">
+                <i class="fas fa-ticket-alt"></i>
+                <span>景点门票</span>
+            </a>
+            <a href="#" class="function-item" onclick="openWeatherQuery()">
+                <i class="fas fa-cloud-sun"></i>
+                <span>天气查询</span>
+            </a>
+            <a href="/travel-guides" class="function-item">
+                <i class="fas fa-book-open"></i>
+                <span>旅游攻略</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- 特惠专区 -->
+    <section class="content-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-fire"></i>
+                限时特惠
+            </h2>
+            <a href="#" class="section-more">查看更多 <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="promo-section">
+            <div class="promo-grid" id="promoGrid">
+                <div class="promo-card">
+                    <span class="promo-badge">联游特惠</span>
+                    <div class="promo-image-grid image-count-2">
+                        <img src="/frontendNew/images/pingyaogucheng.jpg" alt="平遥古城">
+                        <img src="/frontendNew/images/xuankongsi.jpg" alt="悬空寺">
+                    </div>
+                    <div class="promo-info">
+                        <h3 class="promo-name">平遥古城 + 悬空寺</h3>
+                        <p class="promo-desc">畅游晋商古城与悬崖古寺，白日漫步古街，傍晚登寺观云海，感受千年晋风。</p>
+                        <div class="promo-tags">
+                            <span class="promo-tag">晋商文化</span>
+                            <span class="promo-tag">古城漫游</span>
+                            <span class="promo-tag">建筑奇迹</span>
+                        </div>
+                        <div class="promo-price">
+                            <div>
+                                <span class="price-current">¥239</span>
+                                <span class="price-original">¥318</span>
+                                <span class="price-label">起/人</span>
+                            </div>
+                        </div>
+                        <button class="promo-btn" onclick="openStudentPlanning()">
+                            <i class="fas fa-shopping-cart"></i> 立即预订
+                        </button>
+                    </div>
+                </div>
+
+                <div class="promo-card">
+                    <span class="promo-badge">联游特惠</span>
+                    <div class="promo-image-grid image-count-3">
+                        <img src="/frontendNew/images/pingyaogucheng.jpg" alt="平遥古城">
+                        <img src="/frontendNew/images/yungangshiku.jpg" alt="云冈石窟">
+                        <img src="/frontendNew/images/xuankongsi.jpg" alt="悬空寺">
+                    </div>
+                    <div class="promo-info">
+                        <h3 class="promo-name">平遥古城 + 云冈石窟 + 悬空寺</h3>
+                        <p class="promo-desc">联合探索晋商古韵与北魏石窟艺术，最后登临千年悬空寺，感受山西三大文化符号。</p>
+                        <div class="promo-tags">
+                            <span class="promo-tag">世界遗产</span>
+                            <span class="promo-tag">佛教艺术</span>
+                            <span class="promo-tag">经典线路</span>
+                        </div>
+                        <div class="promo-price">
+                            <div>
+                                <span class="price-current">¥368</span>
+                                <span class="price-original">¥468</span>
+                                <span class="price-label">起/人</span>
+                            </div>
+                        </div>
+                        <button class="promo-btn" onclick="openStudentPlanning()">
+                            <i class="fas fa-shopping-cart"></i> 立即预订
+                        </button>
+                    </div>
+                </div>
+
+                <div class="promo-card">
+                    <span class="promo-badge">联游特惠</span>
+                    <div class="promo-image-grid image-count-3">
+                        <img src="/frontendNew/images/yungangshiku.jpg" alt="云冈石窟">
+                        <img src="/frontendNew/images/xuankongsi.jpg" alt="悬空寺">
+                        <img src="/frontendNew/images/wutaishan.jpg" alt="五台山">
+                    </div>
+                    <div class="promo-info">
+                        <h3 class="promo-name">云冈石窟 + 悬空寺 + 五台山</h3>
+                        <p class="promo-desc">从石窟造像到悬崖古寺，再到佛教圣境，构成山西佛教文化黄金三角。</p>
+                        <div class="promo-tags">
+                            <span class="promo-tag">佛教圣地</span>
+                            <span class="promo-tag">朝圣之旅</span>
+                            <span class="promo-tag">文化深度</span>
+                        </div>
+                        <div class="promo-price">
+                            <div>
+                                <span class="price-current">¥428</span>
+                                <span class="price-original">¥538</span>
+                                <span class="price-label">起/人</span>
+                            </div>
+                        </div>
+                        <button class="promo-btn" onclick="openStudentPlanning()">
+                            <i class="fas fa-shopping-cart"></i> 立即预订
+                        </button>
+                    </div>
+                </div>
+
+                <div class="promo-card">
+                    <span class="promo-badge">联游特惠</span>
+                    <div class="promo-image-grid promo-image-vertical">
+                        <img src="/frontendNew/images/wutaishan.jpg" alt="五台山">
+                        <img src="/frontendNew/images/jinci.jpg" alt="晋祠">
+                        <img src="/frontendNew/images/xiaoxitian.jpg" alt="小西天">
+                        <img src="/frontendNew/images/pingyaogucheng.jpg" alt="平遥古城">
+                        <img src="/frontendNew/images/xuankongsi.jpg" alt="悬空寺">
+                    </div>
+                    <div class="promo-info">
+                        <h3 class="promo-name">五台山 + 晋祠 + 小西天 + 平遥古城 + 悬空寺</h3>
+                        <p class="promo-desc">一次串联山西五大文化地标，圣境、古建、古城、奇寺全体验。</p>
+                        <div class="promo-tags">
+                            <span class="promo-tag">全景晋游</span>
+                            <span class="promo-tag">古建巡礼</span>
+                            <span class="promo-tag">深度联游</span>
+                        </div>
+                        <div class="promo-price">
+                            <div>
+                                <span class="price-current">¥598</span>
+                                <span class="price-original">¥768</span>
+                                <span class="price-label">起/人</span>
+                            </div>
+                        </div>
+                        <button class="promo-btn" onclick="openStudentPlanning()">
+                            <i class="fas fa-shopping-cart"></i> 立即预订
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 热门景点 -->
+    <section class="content-section" id="attractions">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-mountain"></i>
+                热门景点
+            </h2>
+            <a href="#" class="section-more">查看更多 <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="attractions-grid" id="attractionsGrid">
+            <!-- 景点卡片将由JS生成 -->
+        </div>
+    </section>
+
+    <!-- 推荐路线 -->
+    <section class="content-section" id="routes">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-route"></i>
+                精品文化路线
+            </h2>
+            <a href="#" class="section-more">查看更多 <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="routes-grid" id="routesGrid">
+            <!-- 路线卡片将由JS生成 -->
+        </div>
+    </section>
+
+    <!-- 晋文化专区 -->
+    <section class="content-section" id="culture">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-temple-buddhist"></i>
+                晋文化探索
+            </h2>
+            <a href="#" class="section-more">查看更多 <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="attractions-grid" id="cultureGrid">
+            <!-- 文化内容将由JS生成 -->
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h4>关于我们</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">公司介绍</a></li>
+                        <li><a href="#" class="footer-link">企业文化</a></li>
+                        <li><a href="#" class="footer-link">招聘信息</a></li>
+                        <li><a href="#" class="footer-link">联系我们</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>旅游服务</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">酒店预订</a></li>
+                        <li><a href="#" class="footer-link">火车票</a></li>
+                        <li><a href="#" class="footer-link">景点门票</a></li>
+                        <li><a href="#" class="footer-link">旅游路线</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>帮助中心</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">使用帮助</a></li>
+                        <li><a href="#" class="footer-link">常见问题</a></li>
+                        <li><a href="#" class="footer-link">用户协议</a></li>
+                        <li><a href="#" class="footer-link">隐私政策</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>关注我们</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">微信公众号</a></li>
+                        <li><a href="#" class="footer-link">官方微博</a></li>
+                        <li><a href="#" class="footer-link">手机App</a></li>
+                        <li><a href="#" class="footer-link">客服热线</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p><strong>晋游智绘</strong> - 山西文化深度游规划助手</p>
+                <p>探索三晋大地，感受千年文化魅力 | © 2024 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 文化详情弹窗 -->
+    <div class="modal-overlay" id="cultureModal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cultureModalTitle">
+            <div class="modal-header">
+                <div class="modal-title" id="cultureModalTitle"><i class="fas fa-book"></i> 文化详情</div>
+                <button class="modal-close" aria-label="关闭" onclick="closeCultureModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-content">
+                <img id="cultureModalImage" class="modal-image" src="" alt="文化图片">
+                <div>
+                    <div class="modal-text" id="cultureModalText"></div>
+                    <div class="modal-tags" id="cultureModalTags"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 路线预览弹窗 -->
+    <div class="modal-overlay route-modal" id="routeModal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle">
+            <div class="modal-header">
+                <div class="modal-title" id="routeModalTitle"><i class="fas fa-route"></i> 路线预览</div>
+                <button class="modal-close" aria-label="关闭" onclick="closeRouteModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="route-preview">
+                <div class="route-titlebar" id="routeModalSubtitle"></div>
+                <div class="route-matrix" id="routeMatrix">
+                    <svg class="route-curves route-canvas" id="routePathSvg"></svg>
+                    <div class="route-items" id="routeItems" style="display:none"></div>
+                    <div class="route-nodes" id="routeNodes"></div>
+                </div>
+                <div class="route-actions">
+                    <button class="btn-secondary" onclick="closeRouteModal()">退出</button>
+                    <button class="btn-primary" onclick="proceedRouteCustomization()">定制路线</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 数据定义 ====================
+        const attractions = [
+            {
+                id: 1,
+                name: "平遥古城",
+                description: "保存完整的明清古城，世界文化遗产，晋商文化发源地",
+                image: "/frontendNew/images/pingyaogucheng.jpg",
+                price: 125,
+                tags: ["世界遗产", "古建筑", "晋商文化"]
+            },
+            {
+                id: 2,
+                name: "云冈石窟",
+                description: "中国四大石窟之一，北魏皇室开凿的佛教石窟群",
+                image: "/frontendNew/images/yungangshiku.jpg",
+                price: 120,
+                tags: ["世界遗产", "佛教艺术", "石窟文化"]
+            },
+            {
+                id: 3,
+                name: "悬空寺",
+                description: "建在悬崖峭壁上的千年古寺，中国古代建筑奇迹",
+                image: "/frontendNew/images/xuankongsi.jpg",
+                price: 130,
+                tags: ["古建筑", "佛教寺庙", "建筑奇迹"]
+            },
+            {
+                id: 4,
+                name: "五台山",
+                description: "中国四大佛教名山之首，文殊菩萨道场",
+                image: "/frontendNew/images/wutaishan.jpg",
+                price: 135,
+                tags: ["佛教圣地", "世界遗产", "文殊道场"]
+            },
+            {
+                id: 5,
+                name: "晋祠",
+                description: "中国最早的祠庙建筑群，晋水之源祠",
+                image: "/frontendNew/images/jinci.jpg",
+                price: 90,
+                tags: ["古建筑", "祠庙", "晋文化"]
+            },
+            {
+                id: 6,
+                name: "小西天",
+                description: "太原小西天古建筑群，明清风貌保留",
+                image: "/frontendNew/images/xiaoxitian.jpg",
+                price: 60,
+                tags: ["古建筑", "宗教文化"]
+            }
+        ];
+
+        const routes = [
+            {
+                id: 1,
+                name: "晋商文化探索之旅",
+                description: "深入了解山西晋商文化，探访平遥古城、乔家大院等历史遗迹",
+                duration: "5天4夜",
+                highlights: ["平遥古城", "乔家大院", "王家大院", "晋祠"]
+            },
+            {
+                id: 2,
+                name: "佛教文化朝圣之旅",
+                description: "参访山西佛教圣地，感受千年佛教文化的深厚底蕴",
+                duration: "7天6夜",
+                highlights: ["五台山", "云冈石窟", "悬空寺", "华严寺"]
+            }
+        ];
+
+        const cultureItems = [
+            {
+                id: 1,
+                name: "晋商传奇",
+                description: "了解山西商人如何走遍天下，创造商业奇迹",
+                image: "/frontendNew/images/jinshang.jpg",
+                tags: ["商业文化", "历史传承"]
+            },
+            {
+                id: 2,
+                name: "佛教在山西",
+                description: "探索佛教文化在山西的传播和发展历程",
+                image: "/frontendNew/images/fojiao-daojiao.jpg",
+                tags: ["宗教文化", "佛教圣地"]
+            },
+            {
+                id: 3,
+                name: "古建筑艺术",
+                description: "欣赏山西古代建筑的精湛工艺和独特风格",
+                image: "/frontendNew/images/gujianzhu.jpg",
+                tags: ["建筑文化", "传统工艺"]
+            }
+        ];
+
+        // ==================== 搜索标签切换 ====================
+        function switchSearchTab(tab) {
+            // 移除所有活动状态
+            document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.search-form').forEach(f => f.classList.remove('active'));
+            
+            // 激活选中的标签
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Form').classList.add('active');
+        }
+
+        // ==================== 搜索功能 ====================
+        function searchHotel() {
+            alert('酒店搜索功能开发中...\n\n将提供山西各城市酒店预订服务');
+        }
+
+        function searchTrain() {
+            window.openStudentPlanning = function() {
+                window.location.href = '/student-planning';
+            };
+            alert('火车票查询功能：\n\n将跳转到大学生规划页面，您可以使用AI助手查询火车票信息');
+            setTimeout(() => {
+                window.location.href = '/student-planning';
+            }, 1000);
+        }
+
+        function searchTicket() {
+            alert('景点门票查询功能开发中...\n\n将提供山西各景点门票预订服务');
+        }
+
+        function searchRoute() {
+            alert('旅游路线搜索功能开发中...\n\n将为您推荐山西精品文化路线');
+        }
+
+        function openWeatherQuery() {
+            alert('天气查询功能开发中...\n\n将提供山西各地实时天气预报');
+        }
+
+        // ==================== 轮播Banner ====================
+        let currentBannerSlide = 0;
+        const bannerSlides = document.querySelectorAll('.banner-slide');
+        const bannerDots = document.querySelectorAll('.banner-dot');
+
+        function showBannerSlide(index) {
+            bannerSlides[currentBannerSlide].classList.remove('active');
+            bannerDots[currentBannerSlide].classList.remove('active');
+            
+            currentBannerSlide = index;
+            
+            bannerSlides[currentBannerSlide].classList.add('active');
+            bannerDots[currentBannerSlide].classList.add('active');
+        }
+
+        // 自动轮播
+        setInterval(() => {
+            const nextSlide = (currentBannerSlide + 1) % bannerSlides.length;
+            showBannerSlide(nextSlide);
+        }, 5000);
+
+        // 设置默认日期
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const formatDate = (date) => {
+                return date.toISOString().split('T')[0];
+            };
+            
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                if (!input.value) {
+                    input.value = formatDate(tomorrow);
+                }
+            });
+        });
+
+        // ==================== 渲染特惠专区 ====================
+        function renderPromo() {
+            const grid = document.getElementById('promoGrid');
+            try {
+                const map = attractions.reduce((acc, attr) => {
+                    acc[attr.name] = attr;
+                    return acc;
+                }, {});
+
+                const combos = [
+                    { title: '平遥古城 + 悬空寺', highlights: ['平遥古城', '悬空寺'], desc: '一趟深度体验晋商古城与绝壁奇观的联游套餐，漫步平遥街巷，再登悬空寺感受千年匠心。' },
+                    { title: '平遥古城 + 云冈石窟 + 悬空寺', highlights: ['平遥古城', '云冈石窟', '悬空寺'], desc: '联合探索晋商古韵与北魏石窟艺术，最后登临千年悬空寺，感受山西三大文化符号。' },
+                    { title: '云冈石窟 + 悬空寺 + 五台山', highlights: ['云冈石窟', '悬空寺', '五台山'], desc: '佛教艺术与山岳奇景的连线之旅：云冈造像、绝壁古寺与五台圣境一网打尽。' },
+                    { title: '五台山 + 晋祠 + 小西天 + 平遥古城 + 悬空寺', highlights: ['五台山', '晋祠', '小西天', '平遥古城', '悬空寺'], desc: '涵盖山西圣境、古建与古城的五连游，一次打卡晋文化经典地标。' }
+                ];
+
+                const html = combos.map((combo, index) => {
+                    const items = combo.highlights
+                        .map(name => map[name])
+                        .filter(Boolean);
+
+                    const price = items.reduce((sum, item) => sum + (item?.price || 0), 0) || (699 + index * 150);
+                    const originalPrice = Math.round(price * 1.25 + index * 80);
+                    const discount = Math.max(5, Math.min(85, Math.floor((1 - price / originalPrice) * 100)));
+                    const images = items.map(item => item.image).filter(Boolean);
+                    const tags = Array.from(new Set(items.flatMap(item => item.tags || [])));
+
+                    const limitedImages = images.length > 0 ? images.slice(0, 5) : ['images/pingyaogucheng.jpg'];
+                    const countClass = limitedImages.length > 1 ? `promo-image-grid image-count-${Math.min(Math.max(limitedImages.length, 2), 5)}` : '';
+                    const imageMarkup = limitedImages.length > 1
+                        ? `<div class="${countClass}">${limitedImages.map((src, idx) => `<img src="${src}" alt="${combo.title} ${idx + 1}">`).join('')}</div>`
+                        : `<img src="${limitedImages[0]}" alt="${combo.title}" class="promo-image">`;
+
+                    return `
+                    <div class="promo-card">
+                        <span class="promo-badge">限时${discount}%OFF</span>
+                        ${imageMarkup}
+                        <div class="promo-info">
+                            <h3 class="promo-name">${combo.title}</h3>
+                            <p class="promo-desc">${combo.desc}</p>
+                            <div class="promo-tags">
+                                ${tags.map(tag => `<span class="promo-tag">${tag}</span>`).join('')}
+                            </div>
+                            <div class="promo-price">
+                                <div>
+                                    <span class="price-current">¥${price}</span>
+                                    <span class="price-original">¥${originalPrice}</span>
+                                    <span class="price-label">起/人</span>
+                                </div>
+                            </div>
+                            <button class="promo-btn" onclick="openStudentPlanning()">
+                                <i class="fas fa-shopping-cart"></i> 立即预订
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                grid.innerHTML = html;
+            } catch (error) {
+                console.error('渲染特惠区失败:', error);
+                grid.innerHTML = `<div style="padding:2rem; text-align:center; color:#d4af37;">特惠内容加载出错，请刷新重试。</div>`;
+            }
+        }
+
+        // ==================== 渲染景点 ====================
+        function renderAttractions() {
+            const grid = document.getElementById('attractionsGrid');
+            grid.innerHTML = attractions.map(attr => `
+                <div class="attraction-card">
+                    <img src="${attr.image}" alt="${attr.name}" class="attraction-image">
+                    <div class="attraction-info">
+                        <h3 class="attraction-name">${attr.name}</h3>
+                        <p class="attraction-desc">${attr.description}</p>
+                        <div class="attraction-tags">
+                            ${attr.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <div class="attraction-price">
+                            <div>
+                                <span class="price">¥${attr.price}</span>
+                                <span class="price-label">起/人</span>
+                            </div>
+                        </div>
+                        <button class="book-btn" onclick="openStudentPlanning()">
+                            <i class="fas fa-ticket-alt"></i> 立即启程
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 渲染路线 ====================
+        function renderRoutes() {
+            const grid = document.getElementById('routesGrid');
+            grid.innerHTML = routes.map(route => `
+                <div class="route-card">
+                    <h3 class="route-title">
+                        <i class="fas fa-map-marked-alt"></i>
+                        ${route.name}
+                    </h3>
+                    <p class="route-desc">${route.description}</p>
+                    <div class="route-highlights">
+                        <h4>行程亮点</h4>
+                        <ul>
+                            ${route.highlights.map(h => `<li>${h}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="route-meta">
+                        <span class="route-duration">
+                            <i class="fas fa-clock"></i>
+                            ${route.duration}
+                        </span>
+                        <button class="book-btn" onclick="openRoutePreview(${route.id})" style="width: auto; padding: 0.6rem 1.5rem;">
+                            定制路线
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 渲染文化内容 ====================
+        function renderCulture() {
+            const grid = document.getElementById('cultureGrid');
+            grid.innerHTML = cultureItems.map(item => `
+                <div class="attraction-card">
+                    <img src="${item.image}" alt="${item.name}" class="attraction-image">
+                    <div class="attraction-info">
+                        <h3 class="attraction-name">${item.name}</h3>
+                        <p class="attraction-desc">${item.description}</p>
+                        <div class="attraction-tags">
+                            ${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <button class="book-btn" onclick="openCultureModal(${item.id})">
+                            <i class="fas fa-book"></i> 了解更多
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 工具函数 ====================
+        function openStudentPlanning() {
+            window.location.href = '/student-planning';
+        }
+
+        // ==================== 文化详情弹窗逻辑 ====================
+        const cultureNarratives = {
+            1: "晋商传奇：明清时期，山西商帮以票号金融与跨区域商贸闻名，\n其诚信与组织化经营为中国商业史留下重要一章。代表遗产包括平遥票号、各大宅院与古城街巷。",
+            2: "佛教在山西：自北魏至辽金元明清，佛教艺术在山西深度扎根。\n云冈石窟的宏伟造像与五台山的宗教传统，构成了完整的信仰与艺术谱系。",
+            3: "古建筑艺术：山西存留大量木构建筑，从唐宋到明清，\n以斗拱、梁架与彩绘著称，悬空寺、晋祠、各处庙宇祠堂共同见证了工匠智慧。"
+        };
+
+        function openCultureModal(id) {
+            const item = cultureItems.find(i => i.id === id) || cultureItems[0];
+            const overlay = document.getElementById('cultureModal');
+            const title = document.getElementById('cultureModalTitle');
+            const img = document.getElementById('cultureModalImage');
+            const text = document.getElementById('cultureModalText');
+            const tags = document.getElementById('cultureModalTags');
+            title.innerHTML = `<i class=\"fas fa-book\"></i> ${item.name}`;
+            img.src = item.image;
+            img.alt = item.name;
+            const narrative = cultureNarratives[id] || item.description;
+            text.innerText = narrative;
+            tags.innerHTML = item.tags.map(t => `<span class=\"modal-tag\">${t}</span>`).join('');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCultureModal() {
+            const overlay = document.getElementById('cultureModal');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 关闭交互：遮罩点击与 ESC
+        document.addEventListener('click', function(e) {
+            const overlay = document.getElementById('cultureModal');
+            if (!overlay.classList.contains('active')) return;
+            const modal = overlay.querySelector('.modal');
+            if (e.target === overlay && !modal.contains(e.target)) {
+                closeCultureModal();
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeCultureModal();
+        });
+
+        // ==================== 路线预览弹窗逻辑 ====================
+        function getPoiDataMap() {
+            const map = {};
+            attractions.forEach(a => { map[a.name] = { image: a.image, desc: a.description }; });
+            // 可选的补充说明
+            if (!map['乔家大院']) {
+                map['乔家大院'] = { image: '/frontendNew/images/qiaojiadayuan.jpg', desc: '晋中名宅，晋商文化的重要代表之一。' };
+            } else if (!map['乔家大院'].image) {
+                map['乔家大院'].image = '/frontendNew/images/qiaojiadayuan.jpg';
+            }
+            if (!map['王家大院']) {
+                map['王家大院'] = { image: '/frontendNew/images/wangjiadayuan.jpg', desc: '被誉为"民间故宫"，院落宏大，雕饰精美。' };
+            } else if (!map['王家大院'].image) {
+                map['王家大院'].image = '/frontendNew/images/wangjiadayuan.jpg';
+            }
+            if (!map['华严寺']) {
+                map['华严寺'] = { image: '/frontendNew/images/huayansi.jpg', desc: '佛教名寺，建筑与壁画艺术价值突出。' };
+            } else {
+                if (!map['华严寺'].image) map['华严寺'].image = '/frontendNew/images/huayansi.jpg';
+                if (!map['华严寺'].desc) map['华严寺'].desc = '佛教名寺，建筑与壁画艺术价值突出。';
+            }
+            return map;
+        }
+
+        let currentRouteId = null;
+        function openRoutePreview(routeId) {
+            currentRouteId = routeId;
+            const route = routes.find(r => r.id === routeId) || routes[0];
+            const overlay = document.getElementById('routeModal');
+            const title = document.getElementById('routeModalTitle');
+            const subtitle = document.getElementById('routeModalSubtitle');
+            const svg = document.getElementById('routePathSvg');
+            const nodesLayer = document.getElementById('routeNodes');
+            const matrix = document.getElementById('routeMatrix');
+            const poiMap = getPoiDataMap();
+
+            title.innerHTML = `<i class="fas fa-route"></i> ${route.name}`;
+            subtitle.textContent = `行程时长：${route.duration} · 展示前4个节点`;
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            requestAnimationFrame(() => {
+                svg.innerHTML = '';
+                nodesLayer.innerHTML = '';
+
+                const width = matrix.clientWidth || 800;
+                const height = matrix.clientHeight || 420;
+                svg.setAttribute('width', width);
+                svg.setAttribute('height', height);
+
+                const margin = 80;
+                const midY = Math.round(height * 0.55);
+                const curvePath = `M ${margin},${midY} C ${Math.round(width * 0.28)},${Math.round(height * 0.2)} ${Math.round(width * 0.6)},${Math.round(height * 0.88)} ${width - margin},${Math.round(height * 0.45)}`;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', curvePath);
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', 'rgba(255, 215, 0, 0.9)');
+                path.setAttribute('stroke-width', '3');
+                path.setAttribute('filter', 'url(#glow)');
+
+                const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+                filter.setAttribute('id', 'glow');
+                const blur = document.createElementNS('http://www.w3.org/2000/svg', 'feGaussianBlur');
+                blur.setAttribute('stdDeviation', '2.5');
+                blur.setAttribute('result', 'coloredBlur');
+                const merge = document.createElementNS('http://www.w3.org/2000/svg', 'feMerge');
+                const m1 = document.createElementNS('http://www.w3.org/2000/svg', 'feMergeNode'); m1.setAttribute('in', 'coloredBlur');
+                const m2 = document.createElementNS('http://www.w3.org/2000/svg', 'feMergeNode'); m2.setAttribute('in', 'SourceGraphic');
+                merge.appendChild(m1); merge.appendChild(m2);
+                filter.appendChild(blur); filter.appendChild(merge); defs.appendChild(filter);
+                svg.appendChild(defs);
+                svg.appendChild(path);
+
+                const totalLength = path.getTotalLength();
+                const stops = route.highlights.slice(0, 4);
+                const ratios = [0.07, 0.35, 0.63, 0.92];
+                const markerW = 150;
+                const markerH = 110;
+                const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+                stops.forEach((name, idx) => {
+                    const ratio = ratios[idx] !== undefined ? ratios[idx] : (idx / Math.max(stops.length - 1, 1));
+                    const point = path.getPointAtLength(totalLength * ratio);
+                    const data = poiMap[name] || { image: '', desc: route.description || '' };
+
+                    const marker = document.createElement('div');
+                    marker.className = 'route-node-marker';
+                    marker.innerHTML = `<img src="${data.image || ''}" alt="${name}">`;
+                    marker.style.left = `${clamp(point.x - markerW / 2, 10, width - markerW - 10)}px`;
+                    marker.style.top = `${clamp(point.y - markerH / 2, 10, height - markerH - 10)}px`;
+                    nodesLayer.appendChild(marker);
+
+                    const info = document.createElement('div');
+                    info.className = 'route-info';
+                    info.innerHTML = `
+                        <div class="route-info-title">${name}</div>
+                        <div class="route-info-text">${data.desc || route.description || ''}</div>
+                    `;
+                    nodesLayer.appendChild(info);
+
+                    requestAnimationFrame(() => {
+                        const infoRect = info.getBoundingClientRect();
+                        const infoW = infoRect.width;
+                        const infoH = infoRect.height;
+                        const upper = idx % 2 === 0;
+                        const left = clamp(point.x - infoW / 2, 10, width - infoW - 10);
+                        const top = upper
+                            ? clamp(point.y - markerH / 2 - infoH - 24, 10, height - infoH - 10)
+                            : clamp(point.y + markerH / 2 + 24, 10, height - infoH - 10);
+                        info.style.left = `${left}px`;
+                        info.style.top = `${top}px`;
+                    });
+                });
+            });
+        }
+
+        function closeRouteModal() {
+            document.getElementById('routeModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function proceedRouteCustomization() {
+            // 二次确认后的跳转
+            window.location.href = '/student-planning';
+        }
+
+        // 关闭交互：遮罩点击与 ESC
+        document.addEventListener('click', function(e) {
+            const overlay = document.getElementById('routeModal');
+            if (!overlay.classList.contains('active')) return;
+            const modal = overlay.querySelector('.modal');
+            if (e.target === overlay && !modal.contains(e.target)) {
+                closeRouteModal();
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeRouteModal();
+        });
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderAttractions();
+            renderRoutes();
+            renderCulture();
+        });
+    </script>
+</body>
+</html>
+
