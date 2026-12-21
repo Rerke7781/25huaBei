@@ -17,6 +17,8 @@
 #planner-form button:disabled{opacity:.55}
 #chat-trip{padding:10px;font-size:13px;border-top:1px solid var(--line)}
 #planner-result{min-width:0}
+.transport-card{background:#fff;border:1px solid var(--line);margin:14px 0;padding:18px 20px;box-shadow:0 5px 18px rgba(40,30,20,.05)}
+.transport-head{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--red);font-weight:600}.transport-head small{color:var(--muted);font-weight:400}.train-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.train-list article{border:1px solid #eadfce;padding:12px;display:grid;grid-template-columns:1fr auto;gap:5px}.train-list article div span,.train-list article small{display:block;color:var(--muted);font-size:11px}.train-list article strong{color:var(--ink);font-size:17px}.train-list article em{font-style:normal;color:var(--red);padding:0 4px}.source-note{color:var(--muted);font-size:11px;margin:12px 0 0}.transport-warning{border-left:4px solid #c2884d}.transport-warning p{margin:4px 0;color:var(--muted)}.transport-warning button{border:0;background:#f4e9d8;color:var(--red);padding:7px 10px}
 @media(max-width:760px){
  #quick-form{grid-template-columns:1fr 1fr}
  #quick-form label:first-child{grid-column:1/-1;border:0}
@@ -25,6 +27,7 @@
  #trip-log{max-height:210px}
  #planner .planner-intro{min-height:0;padding:30px 24px}
  #planner .planner-intro h1{font-size:30px}
+ .train-list{grid-template-columns:1fr}.transport-head{align-items:flex-start;flex-direction:column;gap:3px}
 }
 #planner-form,#planner-result{scroll-margin-top:88px}
 #trip-status{font-size:13px;color:#795938;line-height:1.75;overflow-wrap:anywhere}

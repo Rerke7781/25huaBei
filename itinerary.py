@@ -1,6 +1,10 @@
 """Conversation state stays in the browser. Only catalog entries can become map points."""
 import json
 import re
+import asyncio
+import os
+from datetime import date, timedelta
+import requests
 from pydantic import BaseModel, Field
 from platform_services import deepseek
 
@@ -12,6 +16,10 @@ class Preferences(BaseModel):
     avoid: list[str] = Field(default_factory=list, max_length=50)
     slow: bool = False
     late: bool = False
+    origin: str | None = None
+    train_destination: str | None = None
+    travel_date: str | None = None
+    train_requested: bool = False
 
 
 class Conversation(BaseModel):
@@ -51,6 +59,52 @@ def edits(text, catalog, areas):
             yield names.get(word, types.get(word,word)), remove
 
 
+def _mcp_call(name: str, arguments: dict) -> dict:
+    """Call the local streamable HTTP MCP and return its text payload."""
+    payload = {"jsonrpc": "2.0", "method": "tools/call",
+               "params": {"name": name, "arguments": arguments}, "id": 1}
+    response = requests.post(os.getenv("TICKETS_MCP_URL", "http://127.0.0.1:4123/mcp"),
+                             json=payload, headers={"Accept": "application/json, text/event-stream"}, timeout=12)
+    response.raise_for_status()
+    data = response.json()
+    if data.get("error"):
+        raise RuntimeError(data["error"].get("message", "MCP 返回错误"))
+    content = data.get("result", {}).get("content", [])
+    return {"text": content[0].get("text", "") if content else ""}
+
+
+async def fetch_train_options(pref: Preferences) -> dict:
+    try:
+        codes = await asyncio.to_thread(_mcp_call, "get-station-code-of-citys",
+                                        {"citys": f"{pref.origin}|{pref.train_destination}"})
+        mapping = json.loads(codes["text"])
+        from_code = mapping.get(pref.origin, {}).get("station_code")
+        to_code = mapping.get(pref.train_destination, {}).get("station_code")
+        if not from_code or not to_code:
+            return {"status": "error", "message": "没有找到对应的12306车站代码，请换成城市名重试。"}
+        tickets = await asyncio.to_thread(_mcp_call, "get-tickets", {
+            "fromStation": from_code, "toStation": to_code, "date": pref.travel_date})
+        text = tickets["text"]
+        rows = []
+        blocks = re.split(r"\n(?=[A-ZGDKTZVNU]\w* )", text)
+        for block in blocks:
+            first = block.strip().splitlines()
+            if not first or "->" not in first[0]:
+                continue
+            head = re.match(r"(\S+)\s+(.+?)\s+->\s+(.+?)\s+(\d{2}:\d{2})\s+->\s+(\d{2}:\d{2})\s+历时[:：](\S+)", first[0])
+            if not head: continue
+            seats = [line.strip().lstrip('-').strip() for line in first[1:] if line.strip().startswith('-')]
+            rows.append({"train": head.group(1), "from": head.group(2), "to": head.group(3),
+                         "depart": head.group(4), "arrive": head.group(5), "duration": head.group(6),
+                         "seats": seats})
+        return {"status": "ok", "date": pref.travel_date, "origin": pref.origin,
+                "destination": pref.train_destination, "from_code": from_code, "to_code": to_code,
+                "trains": rows[:8], "raw": text[:12000]}
+    except Exception as exc:
+        return {"status": "unavailable", "message": "12306 查询暂时不可用，请确认 MCP 已启动或稍后重试。",
+                "detail": type(exc).__name__}
+
+
 async def customize(req, records):
     catalog = [dict(p, type=p.get('type','非遗体验')) for p in records]
     catalog.extend(dict(name=n,city=c,lng=x,lat=y,summary=d,price=None,
@@ -68,6 +122,26 @@ async def customize(req, records):
         text += '天'
     if re.fullmatch(r'\d{3,5}',text):
         text += '元'
+    # Ticket search is opt-in. Ordinary cultural questions and itineraries
+    # never call the 12306 MCP service.
+    if re.search(r'火车|车票|高铁|动车|列车|铁路|坐车|出发站|车次', text):
+        pref.train_requested = True
+    route_match = re.search(r'(?:从|由)\s*([\u4e00-\u9fff]{2,8})\s*(?:到|去|前往)\s*([\u4e00-\u9fff]{2,12})', text)
+    if route_match:
+        pref.origin, pref.train_destination = route_match.group(1), route_match.group(2)
+        pref.train_requested = True
+    date_match = re.search(r'(20\d{2})[年./-](\d{1,2})[月./-](\d{1,2})日?', text)
+    if not date_match:
+        date_match = re.search(r'(\d{1,2})月(\d{1,2})日', text)
+        if date_match:
+            year = date.today().year
+            pref.travel_date = f"{year}-{int(date_match.group(1)):02d}-{int(date_match.group(2)):02d}"
+    elif len(date_match.groups()) == 3:
+        pref.travel_date = f"{int(date_match.group(1)):04d}-{int(date_match.group(2)):02d}-{int(date_match.group(3)):02d}"
+    if '明天' in text:
+        pref.travel_date = (date.today() + timedelta(days=1)).isoformat()
+    elif '后天' in text:
+        pref.travel_date = (date.today() + timedelta(days=2)).isoformat()
     changes = list(edits(text,catalog,areas))
     if re.search('随便|你推荐|你安排|帮我选|直接生成',text) and not (pref.areas or pref.stops or changes):
         changes.append(('平遥',False))
@@ -111,6 +185,14 @@ async def customize(req, records):
     if days is not None and (type(days)!=int or not 1<=days<=7) or type(budget)!=int or not 100<=budget<=50000:
         return {'reply':'目前支持 1 至 7 天，人均预算 100 至 50000 元。你想如何调整？'}
     pref.days = days
+    if pref.train_requested:
+        missing = []
+        if not pref.origin: missing.append('出发城市')
+        if not pref.train_destination: missing.append('到达城市')
+        if not pref.travel_date: missing.append('出发日期')
+        if missing:
+            return ask('transport', '如果要查实时车票，还需要告诉我' + '、'.join(missing) + '。例如“从北京到太原，明天坐高铁”。',
+                       ['从北京出发', '明天出发', '只做旅游攻略'])
     pref.areas = [a for a in pref.areas if a in areas]
     pref.stops = [n for n in pref.stops if n in names or n in kinds]
     if re.search('换成去|改去|只去|只想去',text) and any(not remove for _,remove in changes):
@@ -228,7 +310,12 @@ async def customize(req, records):
         tips.append(f'已知费用超出人均预算 {total-budget} 元。')
 
     route = ' → '.join(regions)
-    plan = dict(tips=tips,title=f'{route} · {days} 日游' ,subtitle=f'人均预算 ¥{budget} · 未计交通及待核实费用',
+    transport = await fetch_train_options(pref) if pref.train_requested else None
+    if pref.train_requested and transport and transport.get('status') == 'ok':
+        tips.insert(0, f"已查询 {pref.travel_date} 的 {pref.origin} → {pref.train_destination} 车次，余票和票价以购票时为准。")
+    elif pref.train_requested:
+        tips.insert(0, transport.get('message', '车票暂时无法查询，请稍后重试。') if transport else '车票暂时无法查询，请稍后重试。')
+    plan = dict(transport=transport, tips=tips,title=f'{route} · {days} 日游' ,subtitle=f'人均预算 ¥{budget} · 未计交通及待核实费用',
                 source='deepseek' if patch else 'local',days=timeline,
                 budget={'人均上限':budget,'已知项目':total,'可用余额':max(0,budget-total),'total':budget})
     suggestions = ['紧凑一点' if pref.slow else '节奏慢一点', '早出发' if pref.late else '晚点出发']
