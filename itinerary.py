@@ -6,7 +6,7 @@ from platform_services import deepseek
 
 
 class Preferences(BaseModel):
-    days: int = Field(2, ge=1, le=7)
+    days: int | None = Field(None, ge=1, le=7)
     stops: list[str] = Field(default_factory=list, max_length=50)
     areas: list[str] = Field(default_factory=list, max_length=30)
     avoid: list[str] = Field(default_factory=list, max_length=50)
@@ -64,7 +64,16 @@ async def customize(req, records):
         return {'reply':'想去哪里？可以先告诉我一个景点。'}
     if re.search('重新规划|重新开始|换个地方',text):
         pref = Preferences()
+    if re.fullmatch(r'[1-7一二两三四五六七]',text) and not pref.days:
+        text += '天'
+    if re.fullmatch(r'\d{3,5}',text):
+        text += '元'
     changes = list(edits(text,catalog,areas))
+    if re.search('随便|你推荐|你安排|帮我选|直接生成',text) and not (pref.areas or pref.stops or changes):
+        changes.append(('平遥',False))
+    if re.search('换个地方|改去|换成去',text) and not changes:
+        return {'stage':'clarify','reply':'这个目的地暂时无法匹配。可以告诉我具体的景点吗？原攻略暂时保留。',
+                'suggestions':['改去平遥','改去大同','改去太原']}
     options = set(names) | areas | kinds
     prompt = ('提取本轮行程修改，返回JSON。add和remove是本轮明确指定和排除的地点数组，'
               '只允许候选原名，优先具体地点，不添加未要求的点。days是明确旅行天数，budget是人均预算，'
@@ -92,12 +101,14 @@ async def customize(req, records):
         pref.late = True
     elif '早出发' in text:
         pref.late = False
-    day = re.search(r'(\d+|[一二两三四五六七八九十])\s*[天日]',text)
+    day = re.search(r'(?<![第\d])(?:过)?(\d+|[一二两三四五六七八九十])\s*(?:天|日(?!期))',text)
     number = day[1].translate(str.maketrans('一二两三四五六七八九十','1223456789A')) if day else ''
     days = int(number) if number.isdigit() else 10 if number else patch.get('days',pref.days)
+    if not day and re.search('周末两天|这个周末|周末游|你安排|直接生成',text) and not pref.days:
+        days = 2
     amount = re.search(r'(?:预算|人均|每人|控制在|改成|降到|¥|￥)\D{0,5}(\d{3,})|(\d{3,})\s*[块元]',text)
     budget = int(amount[1] or amount[2]) if amount else patch.get('budget',req.budget)
-    if type(days)!=int or not 1<=days<=7 or type(budget)!=int or not 100<=budget<=50000:
+    if days is not None and (type(days)!=int or not 1<=days<=7) or type(budget)!=int or not 100<=budget<=50000:
         return {'reply':'目前支持 1 至 7 天，人均预算 100 至 50000 元。你想如何调整？'}
     pref.days = days
     pref.areas = [a for a in pref.areas if a in areas]
@@ -116,9 +127,19 @@ async def customize(req, records):
         else:
             targets.append(name)
     pref.avoid = list(dict.fromkeys(pref.avoid))
-    if not pref.stops and not pref.areas:
-        return {'reply':'想围绕哪个地点安排？比如平遥古城、云冈石窟、晋祠，或直接告诉我想体验的手艺。',
-                'preferences':pref,'budget':budget}
+    def ask(stage, reply, suggestions):
+        return dict(stage=stage, reply=reply, suggestions=suggestions,
+                    preferences=pref, budget=budget)
+
+    concrete = [n for n in pref.stops if n in names]
+    if not concrete and not pref.areas:
+        known = f'已记下 {days} 天的安排。' if days else ''
+        return ask('destination', known+'你想去哪儿？可以说一个景点、城市或手艺。如果还没想好，我可以推荐。',
+                   ['平遥古城','大同云冈石窟','太原晋祠','你推荐'])
+    if days is None:
+        place = '、'.join(concrete or pref.areas)
+        return ask('duration', f'记下了，去{place}。准备玩几天？可以顺便告诉我还有哪些必去的地方。',
+                   ['一天','两天','三天','你安排'])
     def allowed(p):
         return not set([p['name'],p['type'],*p['city'].split('·')]).intersection(pref.avoid)
     pool = [p for p in catalog if allowed(p)]
@@ -128,7 +149,7 @@ async def customize(req, records):
             matches = [p for p in pool if area in p['city']]
             if matches:
                 chosen.append(min(matches,key=lambda p:p['type']!='旅游景区'))
-    if not chosen and pref.stops:
+    if not chosen and pref.stops and not pref.areas:
         chosen = [p for p in pool if p['type'] in pref.stops][:1]
     if not chosen:
         return {'reply':'当前条件下没有匹配的地点，可以换个目的地吗？','preferences':pref,'budget':budget}
@@ -136,6 +157,10 @@ async def customize(req, records):
     regions = list(dict.fromkeys(p['city'] for p in chosen))
     if pref.areas:
         regions.sort(key=lambda r: next((i for i,a in enumerate(pref.areas) if a in r),len(pref.areas)))
+    if len(regions)>days:
+        return ask('conflict',f"选了{'、'.join(regions)}，按每天一个区域安排至少需要 {len(regions)} 天。想延长还是只保留一处？",
+                   ([f'改成{len(regions)}天'] if len(regions)<=7 else []) +
+                   ['只去'+r.split('·')[-1] for r in regions[:3]])
     # Reserve the cost of requested stops before adding optional visits.
     remaining = budget - sum(p['price'] or 0 for p in chosen)
     timeline, used = [], set()
@@ -164,15 +189,22 @@ async def customize(req, records):
             timeline.append(dict(day=i+1,title=region,theme='自由活动',
                                  weather_note='暂无更多匹配点位，预留休息或返程时间',items=[]))
             continue
-        late = 11 if pref.late else 9
+        # Keep a meal near midday and allow time between visits.
+        picks.sort(key=lambda p: p['type']=='乡村民宿')
+        meal = next((p for p in picks if p['type']=='当地美食'),None)
+        if meal:
+            picks.remove(meal)
+            picks.insert(1,meal)
+        minute = (11 if pref.late else 9)*60
         items = []
-        for j,p in enumerate(picks):
+        for p in picks:
             used.add(p['name'])
-            items.append(dict(time=f'{late+3*j:02}:00',name=p['name'],type=p['type'],city=region,
+            items.append(dict(time=f'{minute//60:02}:{minute%60:02}',name=p['name'],type=p['type'],city=region,
                               desc=p['summary'],
                               duration=f"{p['duration']}分钟",
                               cost=p['price'],image=p.get('image'),
                               lat=p['lat'],lng=p['lng'],booking=p.get('booking',True)))
+            minute += p['duration'] + (60 if pref.slow else 40)
         timeline.append(dict(day=i+1,title=region,theme='慢游' if pref.slow else '文化漫游',
                              weather_note='时间为建议，请核实开放和交通',items=items))
     missing = [p['name'] for p in chosen if p['name'] not in used]
@@ -184,9 +216,23 @@ async def customize(req, records):
         reply += '还有'+ '、'.join(missing)+'没排下，建议增加天数。'
     if total>budget:
         reply += f'已知项目费用超出预算 {total-budget} 元，可删减项目或调高预算。'
-    reply += '还想加什么，或者去掉哪一站？'
-    plan = dict(title=f'{days} 日 · 山西定制之旅',subtitle=f'人均预算 ¥{budget} · 未计交通及待核实费用',
+    reply += '可以继续调整，也可以下载攻略。'
+    tips = ['开放时间、票价和体验名额请向景区或工坊确认。', '地图连线仅表示游览顺序，出发前请逐站查看导航。']
+    if days>1:
+        tips.append('建议在'+timeline[0]['title']+'附近安排首晚住宿，未列出的住宿费需另计。')
+    if len(regions)>1:
+        tips.append('跨区域当天请为转车和行李寄存预留时间，具体班次以官方查询为准。')
+    if missing:
+        tips.append('未排入：'+'、'.join(missing)+'，可增加天数或改成更紧凑的节奏。')
+    if total>budget:
+        tips.append(f'已知费用超出人均预算 {total-budget} 元。')
+
+    route = ' → '.join(regions)
+    plan = dict(tips=tips,title=f'{route} · {days} 日游' ,subtitle=f'人均预算 ¥{budget} · 未计交通及待核实费用',
                 source='deepseek' if patch else 'local',days=timeline,
                 budget={'人均上限':budget,'已知项目':total,'可用余额':max(0,budget-total),'total':budget})
-    return dict(preferences=pref,budget=budget,plan=plan,reply=reply)
+    suggestions = ['紧凑一点' if pref.slow else '节奏慢一点', '早出发' if pref.late else '晚点出发']
+    if days<7:
+        suggestions.append(f'改成{days+1}天')
+    return dict(stage='ready',preferences=pref,budget=budget,plan=plan,reply=reply,suggestions=suggestions)
 

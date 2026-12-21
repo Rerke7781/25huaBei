@@ -87,6 +87,9 @@ let pending = false;
 function resetTrip(){
   if(pending)return;
   preferences={};
+  $('#trip-options').replaceChildren();
+  $('#trip-status').textContent='';
+  $('#view-guide').hidden=true;
   tripForm.reset();
   tripInput.placeholder='输入想法或修改要求，回车发送';
   tripLog.innerHTML=greeting;
@@ -105,15 +108,18 @@ function addTurn(message,user=false){
 async function requestTrip(text,budget=tripForm.elements.budget.value){
   if(pending)return;
   closeChat();
-  showView('planner');
+  if(!$('#planner').classList.contains('active')){
+    showView('planner');
+    tripForm.scrollIntoView({block:'start'});
+  }
   tripForm.elements.budget.value=budget;
-  if(!text.trim()&&!preferences.days){tripInput.focus();return}
+  if(!text.trim()&&!Object.keys(preferences).length){tripInput.focus();return}
   text=text.trim()||'调整人均预算为'+budget+'元';
   pending=true;
   $('#trip-examples').hidden=true;
   tripInput.value='';
   addTurn(text,true);
-  const waiting=addTurn('正在调整路线…');
+  const waiting=addTurn('正在梳理你的需求…');
   const controls=tripForm.querySelectorAll('button,input,textarea');
   controls.forEach(el=>el.disabled=true);
   try{
@@ -121,10 +127,30 @@ async function requestTrip(text,budget=tripForm.elements.budget.value){
       body:JSON.stringify({message:text,budget:Number(budget),preferences})});
     if(result.preferences)preferences=result.preferences;
     if(result.budget)tripForm.elements.budget.value=result.budget;
-    if(result.plan)renderPlan(result.plan);
-    else if(result.preferences)$('#planner-result').innerHTML=emptyPlan;
     waiting.textContent=result.reply;
-    tripInput.placeholder='继续调整，比如“不要双林寺，改成一天”';
+    if(result.stage==='answer')return;
+    if(result.stage==='ready'){
+      renderPlan(result.plan);
+      $('#view-guide').hidden=false;
+    }else if(result.preferences){
+      $('#planner-result').innerHTML=emptyPlan;
+      $('#view-guide').hidden=true;
+      $('#planner-result .empty-plan h2').textContent=
+        result.stage==='duration'?'还差旅行天数':result.stage==='conflict'?'需要调整行程':'还差目的地';
+      $('#planner-result .empty-plan p').textContent=result.reply;
+    }
+    const requested=[...new Set([...(preferences.areas||[]),...(preferences.stops||[])])];
+    $('#trip-status').textContent=[requested.join('、')||'目的地待定',
+      preferences.days?preferences.days+' 天':'天数待定','人均 ¥'+tripForm.elements.budget.value,
+      preferences.slow?'慢游':'',preferences.late?'晚出发':''].filter(Boolean).join(' · ');
+    $('#trip-options').replaceChildren(...(result.suggestions||[]).map(text=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=text;
+      button.onclick=()=>requestTrip(text);
+      return button;
+    }));
+    tripInput.placeholder=result.plan?'继续调整，比如“去掉双林寺”':'补充你的出行想法…';
   }catch(e){
     waiting.textContent='暂时无法调整，请检查预算与网络后重试。';
     tripInput.value=text;
@@ -157,13 +183,32 @@ $('#chat-trip').onclick=()=>{
   else if(state.currentHeritage)requestTrip('想体验'+state.currentHeritage.name);
   else tripInput.focus();
 };
+$('#view-guide').onclick=()=>$('#planner-result').scrollIntoView({behavior:'smooth'});
+function downloadGuide(plan){
+  const lines=[plan.title,plan.subtitle,'',...Object.entries(plan.budget)
+    .filter(([k])=>k!=='total').map(([k,v])=>k+' ¥'+v)];
+  for(const day of plan.days){
+    lines.push('','第'+day.day+'天 · '+day.title+' · '+day.theme);
+    if(!day.items.length)lines.push(day.weather_note);
+    for(const item of day.items){
+      lines.push(item.time+'  '+item.name+' · '+item.duration+' · '+
+        (item.cost==null?'费用待核实':'约 ¥'+item.cost),item.desc,'导航 '+navigationUrl(item));
+    }
+  }
+  lines.push('','出行提醒',...plan.tips);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  a.download=plan.title+'.txt';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
 function renderPlan(plan){
   const budget=Object.entries(plan.budget).filter(([k])=>k!=='total').map(([k,v])=>`<div>${k}<b>¥${v}</b></div>`).join('');
   const days=plan.days.map(day=>`<article class="day-block"><div class="day-title"><span class="day-num">D${day.day}</span><div><h3>${day.title}</h3><small>${day.theme} · ${day.weather_note}</small></div></div>${day.items.map(i=>`<div class="timeline-item"><span>${i.time}</span><img class="timeline-thumb" src="/static/${i.image||'assets/gujianzhu.jpg'}" alt="${i.name}" loading="lazy" onerror="this.onerror=null;this.src='/static/assets/gujianzhu.jpg'"><div><h4>${i.name}<span class="item-type">${i.type}</span></h4><p>${i.desc}｜${i.duration}｜${i.cost==null?'费用待核实':'约 ¥'+i.cost}</p></div><div class="timeline-actions"><a href="${navigationUrl(i)}" target="_blank" rel="noopener">导航</a>${i.booking?`<button data-book-item="${i.name}" data-book-price="${i.cost}" data-book-type="${i.type}" data-book-image="${i.image||'assets/gujianzhu.jpg'}">预约</button>`:''}</div></div>`).join('')}</article>`).join('');
-  const impact=(plan.rural_impact||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
-  $('#planner-result').innerHTML=`<div class="result-head"><small>${plan.source==='deepseek'?'晋小遗 · AI 辅助定制':'晋小遗 · 本地规划'}</small><h2>${plan.title}</h2><p>${plan.subtitle}</p></div><div class="plan-legend"><span><i class="c-heritage"></i>非遗体验</span><span><i class="c-scenic"></i>旅游景区</span><span><i class="c-food"></i>当地美食</span><span><i class="c-stay"></i>乡村民宿</span></div><div class="budget-bar">${budget}</div><div id="plan-map" class="plan-map"><div class="map-loading">正在绘制综合旅游攻略…</div></div>${impact?`<aside class="rural-impact"><h3>这条路线如何带动乡村振兴</h3><ul>${impact}</ul></aside>`:''}${days}<div class="plan-actions"><button class="btn primary" data-toast="方案已保存到本次演示行程">保存方案</button><button class="btn" onclick="window.print()">打印路线</button></div>`;
+  const impact=(plan.tips||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
+  $('#planner-result').innerHTML=`<div class="result-head"><small>${plan.source==='deepseek'?'晋小遗 · AI 辅助定制':'晋小遗 · 本地规划'}</small><h2>${plan.title}</h2><p>${plan.subtitle}</p></div><div class="plan-legend"><span><i class="c-heritage"></i>非遗体验</span><span><i class="c-scenic"></i>旅游景区</span><span><i class="c-food"></i>当地美食</span><span><i class="c-stay"></i>乡村民宿</span></div><div class="budget-bar">${budget}</div><div id="plan-map" class="plan-map"><div class="map-loading">正在绘制综合旅游攻略…</div></div>${impact?`<aside class="rural-impact"><h3>出行提醒</h3><ul>${impact}</ul></aside>`:''}${days}<div class="plan-actions"><button class="btn primary" id="download-guide">下载攻略</button><button class="btn" onclick="window.print()">打印路线</button></div>`;
   $$('[data-book-item]',$('#planner-result')).forEach(b=>b.onclick=()=>openBooking(b.dataset.bookItem,Number(b.dataset.bookPrice||0),b.dataset.bookType==="旅游景区"?"景区门票":b.dataset.bookType,b.dataset.bookImage));
-  $$('[data-toast]',$('#planner-result')).forEach(b=>b.onclick=()=>toast(b.dataset.toast));
+  $('#download-guide').onclick=()=>downloadGuide(plan);
   renderMap(plan);
 }
 
@@ -216,7 +261,10 @@ function closeChat(){$('#chat-panel').classList.remove('open');$('#chat-panel').
 $$('[data-open-chat]').forEach(x=>x.onclick=()=>openChat());$$('[data-close-chat]').forEach(x=>x.onclick=closeChat);
 $$('[data-prompt]').forEach(x=>x.onclick=()=>openChat(x.dataset.prompt));
 $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const v=e.target.message.value.trim();if(!v)return;
-  if(/规划|行程|路线|定制|预算|把它加|加入|安排一下|[一二两三四五六七\d]+[日天]|想去|去掉|改成|加上|帮我安排/.test(v)){
+  if(/有什么看点|为什么|介绍一下|开放时间/.test(v)&&!/帮我规划|加入|安排/.test(v)){
+    sendChat(v);return;
+  }
+  if(/攻略|规划|行程|路线|定制|预算|把它加|加入|安排一下|[一二两三四五六七\d]+[日天]|想去|去掉|改成|加上|帮我安排/.test(v)){
     const subject=state.currentHeritage?.name;
     e.target.reset();requestTrip(subject?v.replace(/这个项目|这门手艺|这个体验|它/g,subject):v);
   }else sendChat(v)});

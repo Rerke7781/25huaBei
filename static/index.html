@@ -93,13 +93,16 @@
       <div class="planner-shell">
         <form id="planner-form" class="planner-form">
           <div class="trip-heading"><span class="avatar">晋</span><strong>晋小遗</strong><button type="button" id="reset-trip">重新规划</button></div>
-          <div id="trip-log" role="log" aria-live="polite"><p>想去哪里，待几天？告诉我必去的景点、想体验的手艺，或者同行人的需要。</p></div>
+          <div id="trip-log" role="log" aria-live="polite"><p>想去哪儿、玩几天？可以一次告诉我，也可以先说一个想去的地方。预算按下方金额计算。</p></div>
+          <div id="trip-status" role="status"></div>
+          <div id="trip-options"></div>
+          <button type="button" id="view-guide" hidden>查看完整攻略 ↓</button>
           <div id="trip-examples"><button type="button">平遥两日，想做漆器、逛双林寺</button><button type="button">大同看云冈石窟，想吃刀削面</button></div>
           <label>人均预算（元）<input type="number" name="budget" min="100" max="50000" value="1200" required></label>
           <textarea name="request" rows="3" maxlength="500" aria-label="告诉晋小遗你的路线需求" placeholder="输入想法或修改要求，回车发送"></textarea>
-          <button class="btn primary wide" type="submit">发送给晋小遗 ↗</button>
+          <button class="btn primary wide" type="submit">发送 ↗</button>
         </form>
-        <div class="planner-result" id="planner-result"><div class="empty-plan"><div class="seal">晋<br>游</div><h2>你的文化路线将在这里展开</h2><p>发送出行想法，查看每日安排、地图和预算。</p></div></div>
+        <div class="planner-result" id="planner-result"><div class="empty-plan"><div class="seal">晋<br>游</div><h2>你的旅游攻略</h2><p>告诉晋小遗目的地和天数，就能生成每日行程、地图和预算。</p></div></div>
       </div>
     </section>
 

@@ -51,3 +51,29 @@ class PortalTests(unittest.TestCase):
             self.assertEqual(names, ["平遥古城", "平遥推光漆器髹饰技艺"])
             other = ask("改去大同，想看云冈石窟", last)
             self.assertTrue(all(x["city"] == "大同" for x in other["plan"]["days"][0]["items"]))
+
+    @patch("heritage_api.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
+    @patch("itinerary.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
+    def test_guide_flow(self, *_):
+        with TestClient(app) as client:
+            def ask(message, prior=None):
+                prior = prior or {}
+                return client.post("/api/plan/conversation", json={
+                    "message": message, "budget": prior.get("budget", 1200),
+                    "preferences": prior.get("preferences", {})
+                }).json()
+
+            first = ask("想去平遥，预算800元")
+            self.assertEqual(first["stage"], "duration")
+            self.assertNotIn("plan", first)
+            one = ask("一天", first)
+            self.assertEqual(one["stage"], "ready")
+            question = ask("云冈石窟有什么看点", one)
+            self.assertEqual(question["stage"], "answer")
+            self.assertNotIn("preferences", question)
+            conflict = ask("加上云冈石窟", one)
+            self.assertEqual(conflict["stage"], "conflict")
+            result = ask(conflict["suggestions"][0], conflict)
+            self.assertEqual(result["budget"], 800)
+            self.assertEqual(len(result["plan"]["days"]), 2)
+            self.assertTrue(result["plan"]["tips"])

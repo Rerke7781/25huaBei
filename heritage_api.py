@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import os
 import sqlite3
 from contextlib import asynccontextmanager, contextmanager, closing
@@ -187,6 +188,16 @@ def places(place_type: str | None = Query(None), city: str | None = Query(None))
 
 @app.post("/api/plan/conversation")
 async def plan_conversation(req: Conversation):
+    text = req.message.strip()
+    # Answer a side question without replacing the current itinerary.
+    if (re.search('介绍|为什么|有什么看点|有什么特色|历史|哪年|在哪里|在哪儿|怎么做|什么是|多少钱|开放时间|几点开|注意什么',text)
+            and not re.search('加入|去掉|改成|想去|安排|重新规划|帮我规划',text)):
+        item = next((p for p in HERITAGE if p['name'] in text),None)
+        response = await chat(ChatRequest(message=text, heritage_id=item['id'] if item else None))
+        answer = response['answer']
+        if re.search('多少钱|开放时间|几点开',text) and response['source']=='local':
+            answer = '暂时无法核实实时票价和开放时间，请以景区或场馆当日公告为准。'
+        return {'stage':'answer','reply':answer}
     return await customize(req, HERITAGE + PLACES)
 
 

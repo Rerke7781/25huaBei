@@ -26,4 +26,13 @@
  #planner .planner-intro{min-height:0;padding:30px 24px}
  #planner .planner-intro h1{font-size:30px}
 }
-
+#planner-form,#planner-result{scroll-margin-top:88px}
+#trip-status{font-size:13px;color:#795938;line-height:1.75;overflow-wrap:anywhere}
+#trip-status:not(:empty){border-top:1px solid var(--line);padding-top:12px}
+#trip-options{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#trip-options button,#view-guide{background:#fffaf0;color:#80342c;border:1px solid #d5bd98;border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+#trip-options button:hover,#view-guide{background:#80342c;color:white}
+#view-guide{width:100%;margin-top:5px}
+#planner-form .wide{margin-top:8px}
+@media(min-width:1000px){#view-guide{display:none}}
+@media print{#planner-form,.planner-intro,header,footer,.mobile-nav,.plan-actions,.chat{display:none!important}.planner-shell{display:block}.day-block{break-inside:avoid}}
