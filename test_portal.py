@@ -9,6 +9,7 @@ import heritage_api
 from main import app
 
 
+@patch.dict("os.environ", {"MCP_AUTOSTART":"0"})
 class PortalTests(unittest.TestCase):
     def test_booking_and_pages(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(

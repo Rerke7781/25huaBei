@@ -1,7 +1,7 @@
 import json
 import requests
 import os
-import subprocess
+from local_mcp import services, ticket_url
 from dotenv import load_dotenv
 from langchain.tools import Tool
 
@@ -97,40 +97,6 @@ def create_http_tool_function(config: dict):
 
     return http_request_func
 
-def create_command_tool_function(config: dict):
-    """根据配置动态创建一个用于执行命令行命令的函数"""
-
-    def command_exec_func(query: str = "") -> str:
-        """实际执行命令行命令的内部函数。query参数是可选的。"""
-        command = [config['command']] + config.get('args', [])
-        try:
-            result = subprocess.run(
-                command,
-                input=query if query else None,
-                text=True,
-                capture_output=True,
-                check=False,  # 设置为False，手动处理错误
-                encoding='utf-8'
-            )
-
-            output = ""
-            if result.stdout:
-                output += f"--- STDOUT ---\n{result.stdout}\n"
-            if result.stderr:
-                output += f"--- STDERR ---\n{result.stderr}\n"
-
-            if result.returncode != 0:
-                 output += f"--- Command exited with error code: {result.returncode} ---\n"
-
-            return output if output else "Command executed with no output."
-
-        except FileNotFoundError:
-            return f"Error: Command not found: {command[0]}"
-        except Exception as e:
-            return f"An unexpected error occurred while running command: {e}"
-
-    return command_exec_func
-
 def load_mcp_tools_from_config(config_path: str = 'mcp_config.json') -> list:
     """
     从JSON配置文件加载所有MCP工具，并将其包装成Langchain Tool对象列表
@@ -141,6 +107,7 @@ def load_mcp_tools_from_config(config_path: str = 'mcp_config.json') -> list:
     tools = []
     for config in configs:
         if config.get("type") == "streamableHttp":
+            config["baseUrl"] = ticket_url()
             executable_func = create_http_tool_function(config)
             tool = Tool(
                 name=config['name'],
@@ -149,13 +116,7 @@ def load_mcp_tools_from_config(config_path: str = 'mcp_config.json') -> list:
             )
             tools.append(tool)
 
-        elif config.get("type") == "command":
-            executable_func = create_command_tool_function(config)
-            tool = Tool(
-                name=config['name'],
-                func=executable_func,
-                description=config['description']
-            )
-            tools.append(tool)
-
+        elif config.get("type") == "stdio":
+            tools.append(Tool(name=config["name"], func=None, coroutine=services.think,
+                              description=config["description"]))
     return tools

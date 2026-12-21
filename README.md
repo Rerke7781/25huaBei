@@ -8,7 +8,16 @@
 
 首次在新电脑上部署时，先用 conda create -n jinyou python=3.11 pip -y 创建环境，激活后执行 python -m pip install -r requirements.txt。
 
-打开 [规划页](http://127.0.0.1:8520/student-planning) 或 [服务状态](http://127.0.0.1:8520/api/health)。用 Ctrl+C 停止前台服务。可选的 start_services.bat tickets 需要 Node.js，会通过 npx 启动 12306 MCP，端口 4123。实时车票还依赖模型和外部服务。
+打开 [规划页](http://127.0.0.1:8520/student-planning) 或 [服务状态](http://127.0.0.1:8520/api/health)。用 Ctrl+C 停止前台服务。关闭启动窗口或按 Ctrl+C 会同时停止本次启动的两个 MCP。仅关闭浏览器标签页不会停止服务器。
+
+## Windows 本地服务
+
+解压发行包到短路径，使用已装好依赖的 jinyou 环境双击 start_services.bat。发行包包含 Node 运行时及两个 MCP 的依赖，无需单独启动 npm 或 npx。源码方式需要 Node 24 或更高，首次执行 npm ci --ignore-scripts，启动脚本也会在缺少服务包时安装。用 python pack_windows.py 重建发行包，dist/NODE-LICENSE 需预先放入与 node -v 一致的官方 LICENSE，缺失时包内不附带 Node。
+
+- 12306 MCP 通过 127.0.0.1:4123/mcp 查询城市代码、火车票。查票依赖网络，不需要模型密钥。
+- 顺序思考 MCP 使用标准输入输出，不占用端口，供原有 Agent 使用。
+- [查看服务状态](http://127.0.0.1:8520/api/services)。managed 由本应用管理，external 表示沿用已有服务，unavailable 表示启动失败。关闭时不停止外部服务。MCP_AUTOSTART=0 可跳过本地启动。TICKETS_MCP_URL 可指定票务地址。
+- 试试“从北京到太原，明天坐高铁，去晋祠玩一天”，或先生成攻略再点“查车票和耗时”。车票仅展示查询快照，点购票链接后在铁路 12306 核实并自行下单。参考票价与站间打车费不计入项目预算。导航使用百度地图，首段依赖当前位置，站间为离线估算。
 
 ## 配置
 

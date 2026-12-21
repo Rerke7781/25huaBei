@@ -82,10 +82,12 @@ const tripInput = tripForm.elements.request;
 const tripLog = $('#trip-log');
 const emptyPlan = $('#planner-result').innerHTML;
 const greeting = tripLog.innerHTML;
+let activePlan=null;
 let preferences = {};
 let pending = false;
 function resetTrip(){
   if(pending)return;
+  activePlan=null;
   preferences={};
   $('#trip-options').replaceChildren();
   $('#trip-status').textContent='';
@@ -107,6 +109,15 @@ function addTurn(message,user=false){
 }
 async function requestTrip(text,budget=tripForm.elements.budget.value){
   if(pending)return;
+  if(activePlan && /^(导航|开始导航|打开导航|给我导航|我要导航|购票|买票|去购票|前往12306|购买车票)$/.test(text.trim())){
+    closeChat();
+    showView('planner');
+    tripInput.value='';
+    addTurn(text,true);
+    addTurn('请点击下方按钮打开对应服务。购票前请在铁路 12306 核对车次和日期。');
+    offerActions(activePlan);
+    return;
+  }
   closeChat();
   if(!$('#planner').classList.contains('active')){
     showView('planner');
@@ -132,14 +143,17 @@ async function requestTrip(text,budget=tripForm.elements.budget.value){
     if(result.stage==='ready'){
       renderPlan(result.plan);
       $('#view-guide').hidden=false;
-    }else if(result.preferences){
+      activePlan=result.plan;
+      offerActions(activePlan);
+    }else if(result.preferences && !(activePlan && result.stage==='transport')){
+      activePlan=null;
       $('#planner-result').innerHTML=emptyPlan;
       $('#view-guide').hidden=true;
       $('#planner-result .empty-plan h2').textContent=
-        result.stage==='duration'?'还差旅行天数':result.stage==='conflict'?'需要调整行程':'还差目的地';
+        result.stage==='transport'?'补充乘车信息':result.stage==='duration'?'还差旅行天数':result.stage==='conflict'?'需要调整行程':'还差目的地';
       $('#planner-result .empty-plan p').textContent=result.reply;
     }
-    const requested=[...new Set([...(preferences.areas||[]),...(preferences.stops||[])])];
+    const requested=[...new Set([...(preferences.origin?[preferences.origin+'出发']:[]),...(preferences.travel_date?[preferences.travel_date]:[]),...(preferences.areas||[]),...(preferences.stops||[])])];
     $('#trip-status').textContent=[requested.join('、')||'目的地待定',
       preferences.days?preferences.days+' 天':'天数待定','人均 ¥'+tripForm.elements.budget.value,
       preferences.slow?'慢游':'',preferences.late?'晚出发':''].filter(Boolean).join(' · ');
@@ -184,6 +198,40 @@ $('#chat-trip').onclick=()=>{
   else tripInput.focus();
 };
 $('#view-guide').onclick=()=>$('#planner-result').scrollIntoView({behavior:'smooth'});
+function purchaseUrl(t){
+  if(t?.status!=='ok')return 'https://www.12306.cn/index/';
+  const query=new URLSearchParams({linktypeid:'dc',fs:t.origin+','+t.from_code,ts:t.destination+','+t.to_code,date:t.date,flag:'N,N,Y'});
+  return 'https://kyfw.12306.cn/otn/leftTicket/init?'+query;
+}
+function offerActions(plan){
+  const first=planPoints(plan)[0];
+  const actions=document.createElement('div');
+  actions.className='journey-actions';
+  const link=(text,url)=>{
+    const a=document.createElement('a');
+    a.textContent=text;
+    a.href=url;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    actions.append(a);
+  };
+  if(first)link('导航到'+first.name+' ↗',navigationUrl(first));
+  if(plan.transport?.status!=='ok'){
+    const check=document.createElement('button');
+    check.type='button';
+    check.textContent='查车票和耗时';
+    check.onclick=()=>requestTrip('查询火车票');
+    actions.append(check);
+  }
+  link('去 12306 购票 ↗',purchaseUrl(plan.transport));
+  const dismiss=document.createElement('button');
+  dismiss.type='button';
+  dismiss.textContent='暂不需要';
+  dismiss.onclick=()=>actions.remove();
+  actions.append(dismiss);
+  tripLog.querySelector('.journey-actions')?.remove();
+  tripLog.append(actions);
+}
 function downloadGuide(plan){
   const train = plan.transport?.status === 'ok' ? [`交通 · ${plan.transport.origin} → ${plan.transport.destination} · ${plan.transport.date}`, ...plan.transport.trains.flatMap(t=>[
     `${t.train} ${t.from} → ${t.to} · ${t.depart}–${t.arrive} · ${t.duration}`, ...t.seats.map(x=>'  '+x)])] : [];
@@ -193,24 +241,42 @@ function downloadGuide(plan){
     lines.push('','第'+day.day+'天 · '+day.title+' · '+day.theme);
     if(!day.items.length)lines.push(day.weather_note);
     for(const item of day.items){
+      if(item.leg)lines.push('上一站出发 · '+item.leg);
       lines.push(item.time+'  '+item.name+' · '+item.duration+' · '+
         (item.cost==null?'费用待核实':'约 ¥'+item.cost),item.desc,'导航 '+navigationUrl(item));
     }
   }
-  lines.push('','出行提醒',...plan.tips);
+  lines.push('','出行提醒',...plan.tips,estimateNote,'购票 '+purchaseUrl(plan.transport));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
   a.download=plan.title+'.txt';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
+const estimateNote='站间按直线距离的 1.3 倍估算，步行 4 km/h、驾车 30 km/h，打车按前 2 公里 8 元、之后 2 元/公里估算。未计拥堵、过路费及候车。当前位置到首站以百度地图为准。';
 function renderPlan(plan){
   const budget=Object.entries(plan.budget).filter(([k])=>k!=='total').map(([k,v])=>`<div>${k}<b>¥${v}</b></div>`).join('');
-  const days=plan.days.map(day=>`<article class="day-block"><div class="day-title"><span class="day-num">D${day.day}</span><div><h3>${day.title}</h3><small>${day.theme} · ${day.weather_note}</small></div></div>${day.items.map(i=>`<div class="timeline-item"><span>${i.time}</span><img class="timeline-thumb" src="/static/${i.image||'assets/gujianzhu.jpg'}" alt="${i.name}" loading="lazy" onerror="this.onerror=null;this.src='/static/assets/gujianzhu.jpg'"><div><h4>${i.name}<span class="item-type">${i.type}</span></h4><p>${i.desc}｜${i.duration}｜${i.cost==null?'费用待核实':'约 ¥'+i.cost}</p></div><div class="timeline-actions"><a href="${navigationUrl(i)}" target="_blank" rel="noopener">导航</a>${i.booking?`<button data-book-item="${i.name}" data-book-price="${i.cost}" data-book-type="${i.type}" data-book-image="${i.image||'assets/gujianzhu.jpg'}">预约</button>`:''}</div></div>`).join('')}</article>`).join('');
+  const days=plan.days.map(day=>`<article class="day-block"><div class="day-title"><span class="day-num">D${day.day}</span><div><h3>${day.title}</h3><small>${day.theme} · ${day.weather_note}</small></div></div>${day.items.map(i=>`<div class="timeline-item"><span>${i.time}</span><img class="timeline-thumb" src="/static/${i.image||'assets/gujianzhu.jpg'}" alt="${i.name}" loading="lazy" onerror="this.onerror=null;this.src='/static/assets/gujianzhu.jpg'"><div><h4>${i.name}<span class="item-type">${i.type}</span></h4>${i.leg?`<small class="leg">从上一站 · ${i.leg}</small>`:''}<p>${i.desc}｜${i.duration}｜${i.cost==null?'费用待核实':'约 ¥'+i.cost}</p></div><div class="timeline-actions"><a href="${navigationUrl(i)}" target="_blank" rel="noopener">导航</a>${i.booking?`<button data-book-item="${i.name}" data-book-price="${i.cost}" data-book-type="${i.type}" data-book-image="${i.image||'assets/gujianzhu.jpg'}">预约</button>`:''}</div></div>`).join('')}</article>`).join('');
   const impact=(plan.tips||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
-  const trainHtml = plan.transport?.status === 'ok' ? `<section class="transport-card"><div class="transport-head"><span>🚄 交通参考</span><small>${escapeHtml(plan.transport.date)} · ${escapeHtml(plan.transport.origin)} → ${escapeHtml(plan.transport.destination)}</small></div><div class="train-list">${plan.transport.trains.map(t=>`<article><div><b>${escapeHtml(t.train)}</b><span>${escapeHtml(t.from)} → ${escapeHtml(t.to)}</span></div><strong>${escapeHtml(t.depart)}<em>—</em>${escapeHtml(t.arrive)}</strong><small>${escapeHtml(t.duration)}<br>${t.seats.slice(0,2).map(escapeHtml).join('<br>')}</small></article>`).join('')}</div><p class="source-note">车次、余票和票价来自 12306 MCP，实际以购票页面为准。</p></section>` : plan.transport ? `<section class="transport-card transport-warning"><b>🚄 交通查询</b><p>${escapeHtml(plan.transport.message || '暂时无法查询车票。')}</p><button type="button" id="retry-tickets">补充车票条件</button></section>` : '';
-  $('#planner-result').innerHTML=`<div class="result-head"><small>${plan.source==='deepseek'?'晋小遗 · AI 辅助定制':'晋小遗 · 本地规划'}</small><h2>${plan.title}</h2><p>${plan.subtitle}</p></div>${trainHtml}<div class="plan-legend"><span><i class="c-heritage"></i>非遗体验</span><span><i class="c-scenic"></i>旅游景区</span><span><i class="c-food"></i>当地美食</span><span><i class="c-stay"></i>乡村民宿</span></div><div class="budget-bar">${budget}</div><div id="plan-map" class="plan-map"><div class="map-loading">正在绘制综合旅游攻略…</div></div>${impact?`<aside class="rural-impact"><h3>出行提醒</h3><ul>${impact}</ul></aside>`:''}${days}<div class="plan-actions"><button class="btn primary" id="download-guide">下载攻略</button><button class="btn" onclick="window.print()">打印路线</button></div>`;
+  const t=plan.transport;
+  const trainHtml=t?.status==='ok'?`
+    <section class="transport-card">
+      <div class="transport-head"><span>铁路出行 · ${escapeHtml(t.origin)} → ${escapeHtml(t.destination)}</span>
+      <small>${escapeHtml(t.date)}</small></div>
+      <div class="train-list">${t.trains.map(row=>`
+        <article><div><b>${escapeHtml(row.train)}</b><span>${escapeHtml(row.from)} → ${escapeHtml(row.to)}</span></div>
+          <strong>${escapeHtml(row.depart)} — ${escapeHtml(row.arrive)}</strong>
+          <span>历时 ${escapeHtml(row.duration)}</span>
+          <b>${row.price==null?'余票待核实':'¥'+row.price+' 起'}</b>
+          <details><summary>席位与余票</summary>${row.seats.map(escapeHtml).join('<br>')}</details>
+        </article>`).join('')}</div>
+      <p class="source-note">12306 MCP 查询快照，起价仅统计有票席位。游览时间按已抵达当地安排，请预留接驳时间。</p>
+      <a class="rail-link" href="${purchaseUrl(t)}" target="_blank" rel="noopener noreferrer">前往铁路 12306 核对并购票 ↗</a>
+    </section>` : t?`<section class="transport-card transport-warning"><b>铁路出行</b><p>${escapeHtml(t.message)}</p><button type="button" id="retry-tickets">重新查询</button></section>`:'';
+  $('#planner-result').innerHTML=`<div class="result-head"><small>${plan.source==='deepseek'?'晋小遗 · AI 辅助定制':'晋小遗 · 本地规划'}</small><h2>${plan.title}</h2><p>${plan.subtitle}</p></div>${trainHtml}<div class="plan-legend"><span><i class="c-heritage"></i>非遗体验</span><span><i class="c-scenic"></i>旅游景区</span><span><i class="c-food"></i>当地美食</span><span><i class="c-stay"></i>乡村民宿</span></div><div class="budget-bar">${budget}</div><div id="plan-map" class="plan-map"><div class="map-loading">正在绘制综合旅游攻略…</div></div>${impact?`<aside class="rural-impact"><h3>出行提醒</h3><ul>${impact}</ul><p class="source-note">${estimateNote}</p></aside>`:''}${days}<div class="plan-actions"><button class="btn primary" id="download-guide">下载攻略</button><button class="btn" onclick="window.print()">打印路线</button></div>`;
   $$('[data-book-item]',$('#planner-result')).forEach(b=>b.onclick=()=>openBooking(b.dataset.bookItem,Number(b.dataset.bookPrice||0),b.dataset.bookType==="旅游景区"?"景区门票":b.dataset.bookType,b.dataset.bookImage));
+  $('#retry-tickets')?.addEventListener('click',()=>requestTrip('查询火车票'));
+  $('#planner-result').scrollTop=0;
   $('#download-guide').onclick=()=>downloadGuide(plan);
   renderMap(plan);
 }
@@ -267,7 +333,7 @@ $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const v=e.targe
   if(/有什么看点|为什么|介绍一下|开放时间/.test(v)&&!/帮我规划|加入|安排/.test(v)){
     sendChat(v);return;
   }
-  if(/攻略|规划|行程|路线|定制|预算|把它加|加入|安排一下|[一二两三四五六七\d]+[日天]|想去|去掉|改成|加上|帮我安排/.test(v)){
+  if(/导航|购票|车票|高铁|火车|动车|查票|买票|攻略|规划|行程|路线|定制|预算|把它加|加入|安排一下|[一二两三四五六七\d]+[日天]|想去|去掉|改成|加上|帮我安排/.test(v)){
     const subject=state.currentHeritage?.name;
     e.target.reset();requestTrip(subject?v.replace(/这个项目|这门手艺|这个体验|它/g,subject):v);
   }else sendChat(v)});

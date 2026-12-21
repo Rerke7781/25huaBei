@@ -39,3 +39,24 @@
 #planner-form .wide{margin-top:8px}
 @media(min-width:1000px){#view-guide{display:none}}
 @media print{#planner-form,.planner-intro,header,footer,.mobile-nav,.plan-actions,.chat{display:none!important}.planner-shell{display:block}.day-block{break-inside:avoid}}
+.journey-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 8px}
+.journey-actions a,.journey-actions button,.rail-link{display:inline-block;background:var(--jade);color:white;border:0;border-radius:6px;padding:8px 11px;font-size:13px;text-decoration:none}
+.journey-actions a:last-of-type,.rail-link{background:var(--red)}
+.journey-actions button:last-child{background:transparent;color:var(--muted)}
+.train-list article{align-items:center;font-size:13px;grid-template-columns:1fr auto}
+.train-list article strong{font-size:14px}
+.train-list article>b,.leg{color:var(--red)}
+.train-list details{grid-column:1/-1;color:var(--muted);font-size:12px}
+.train-list summary{cursor:pointer}
+.rail-link{margin-top:10px}
+.leg{display:block;margin:6px 0;font-size:12px}
+#planner.active{display:block}
+#planner .planner-shell{grid-template-columns:minmax(320px,365px) minmax(0,1fr)}
+#planner .planner-intro{padding:24px 5vw}
+#planner .planner-intro h1{font-size:30px;margin:6px 0}
+#planner .planner-intro br{display:none}
+#planner .planner-intro p{margin:0}
+#planner-result .budget-bar{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1100px){.train-list{grid-template-columns:1fr}}
+@media(max-width:800px){#planner .planner-shell{display:block}#planner-result{max-height:none;padding:14px}}
+@media print{#planner-result{max-height:none;overflow:visible}.journey-actions,.rail-link{display:none}}

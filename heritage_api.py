@@ -17,6 +17,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from platform_services import ai_status, alipay_precreate, alipay_query, alipay_status, alipay_verify_notification, deepseek, local_cultural_answer
 from regional_data import PLACES
+from local_mcp import services
 from itinerary import Conversation, customize
 from rag_store import search
 
@@ -94,7 +95,11 @@ def init_db() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
-    yield
+    try:
+        await services.start()
+        yield
+    finally:
+        services.close()
 
 app = APIRouter()
 

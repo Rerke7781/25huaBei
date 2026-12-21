@@ -2,7 +2,8 @@
 import json
 import re
 import asyncio
-import os
+from local_mcp import ticket_url
+from math import hypot, radians, cos, ceil
 from datetime import date, timedelta
 import requests
 from pydantic import BaseModel, Field
@@ -16,9 +17,10 @@ class Preferences(BaseModel):
     avoid: list[str] = Field(default_factory=list, max_length=50)
     slow: bool = False
     late: bool = False
-    origin: str | None = None
+    origin: str | None = Field(None, pattern=r"^[一-鿿]{2,12}$")
     train_destination: str | None = None
-    travel_date: str | None = None
+    travel_date: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    waiting_origin: bool = False
     train_requested: bool = False
 
 
@@ -63,10 +65,12 @@ def _mcp_call(name: str, arguments: dict) -> dict:
     """Call the local streamable HTTP MCP and return its text payload."""
     payload = {"jsonrpc": "2.0", "method": "tools/call",
                "params": {"name": name, "arguments": arguments}, "id": 1}
-    response = requests.post(os.getenv("TICKETS_MCP_URL", "http://127.0.0.1:4123/mcp"),
+    response = requests.post(ticket_url(),
                              json=payload, headers={"Accept": "application/json, text/event-stream"}, timeout=12)
     response.raise_for_status()
     data = response.json()
+    if data.get("result",{}).get("isError"):
+        raise RuntimeError("MCP 工具执行失败")
     if data.get("error"):
         raise RuntimeError(data["error"].get("message", "MCP 返回错误"))
     content = data.get("result", {}).get("content", [])
@@ -84,9 +88,9 @@ async def fetch_train_options(pref: Preferences) -> dict:
             return {"status": "error", "message": "没有找到对应的12306车站代码，请换成城市名重试。"}
         tickets = await asyncio.to_thread(_mcp_call, "get-tickets", {
             "fromStation": from_code, "toStation": to_code, "date": pref.travel_date})
-        text = tickets["text"]
+        text = re.sub(r"\(telecode:[A-Z]+\)", "", tickets["text"])
         rows = []
-        blocks = re.split(r"\n(?=[A-ZGDKTZVNU]\w* )", text)
+        blocks = re.split(r"\n(?=[A-Z]?\d+ )", text)
         for block in blocks:
             first = block.strip().splitlines()
             if not first or "->" not in first[0]:
@@ -94,12 +98,17 @@ async def fetch_train_options(pref: Preferences) -> dict:
             head = re.match(r"(\S+)\s+(.+?)\s+->\s+(.+?)\s+(\d{2}:\d{2})\s+->\s+(\d{2}:\d{2})\s+历时[:：](\S+)", first[0])
             if not head: continue
             seats = [line.strip().lstrip('-').strip() for line in first[1:] if line.strip().startswith('-')]
-            rows.append({"train": head.group(1), "from": head.group(2), "to": head.group(3),
+            fares = [float(m[1]) for seat in seats if re.search(r'有票|剩余[1-9]\d*张',seat)
+                     if (m:=re.search(r'(\d+(?:\.\d+)?)元',seat))]
+            rows.append({"price":min(fares) if fares else None,"train": head.group(1), "from": head.group(2), "to": head.group(3),
                          "depart": head.group(4), "arrive": head.group(5), "duration": head.group(6),
                          "seats": seats})
+        if not rows:
+            return {"status":"empty","message":"未查到可展示的车次，请更换日期或在铁路 12306 核实。"}
+        rows.sort(key=lambda t:(t["price"] is None,t["depart"]))
         return {"status": "ok", "date": pref.travel_date, "origin": pref.origin,
                 "destination": pref.train_destination, "from_code": from_code, "to_code": to_code,
-                "trains": rows[:8], "raw": text[:12000]}
+                "trains": rows[:8]}
     except Exception as exc:
         return {"status": "unavailable", "message": "12306 查询暂时不可用，请确认 MCP 已启动或稍后重试。",
                 "detail": type(exc).__name__}
@@ -122,26 +131,37 @@ async def customize(req, records):
         text += '天'
     if re.fullmatch(r'\d{3,5}',text):
         text += '元'
-    # Ticket search is opt-in. Ordinary cultural questions and itineraries
-    # never call the 12306 MCP service.
-    if re.search(r'火车|车票|高铁|动车|列车|铁路|坐车|出发站|车次', text):
-        pref.train_requested = True
-    route_match = re.search(r'(?:从|由)\s*([\u4e00-\u9fff]{2,8})\s*(?:到|去|前往)\s*([\u4e00-\u9fff]{2,12})', text)
-    if route_match:
-        pref.origin, pref.train_destination = route_match.group(1), route_match.group(2)
-        pref.train_requested = True
-    date_match = re.search(r'(20\d{2})[年./-](\d{1,2})[月./-](\d{1,2})日?', text)
-    if not date_match:
-        date_match = re.search(r'(\d{1,2})月(\d{1,2})日', text)
-        if date_match:
-            year = date.today().year
-            pref.travel_date = f"{year}-{int(date_match.group(1)):02d}-{int(date_match.group(2)):02d}"
-    elif len(date_match.groups()) == 3:
-        pref.travel_date = f"{int(date_match.group(1)):04d}-{int(date_match.group(2)):02d}-{int(date_match.group(3)):02d}"
-    if '明天' in text:
-        pref.travel_date = (date.today() + timedelta(days=1)).isoformat()
-    elif '后天' in text:
-        pref.travel_date = (date.today() + timedelta(days=2)).isoformat()
+    if re.search('只做旅游攻略|不查票|不用查|不坐火车|自驾|不买票',text):
+        pref.train_requested = pref.waiting_origin = False
+        pref.origin = pref.travel_date = pref.train_destination = None
+    else:
+        text = text.replace('出发地是','从').replace('出发地：','从')
+        start = re.search(r'(?:从|由)\s*([一-鿿]{2,8}?)(?=出发|乘|坐|到|去|前往|，|,|\s|$)',text)
+        if not start:
+            start = re.search(r'(?:^|明天|后天|今天|[，, ])([一-鿿]{2,6}?)(?=出发|到(?:太原|平遥|大同|晋祠|云冈))',text)
+        if start and start[1] not in ('明天','后天','今天','早上','晚点','早点','上午','下午'):
+            pref.origin = start[1].removesuffix('市')
+            pref.train_requested = True
+            text = text[:start.start()]+' '+text[start.end():]
+        elif pref.waiting_origin and re.fullmatch('[一-鿿]{2,8}',text) and not re.search('明天|今天|后天|出发|车票|高铁|改去',text):
+            pref.origin = text.removesuffix('市')
+            text = '补充出发地'
+        if re.search('火车|车票|高铁|动车|列车|铁路|查票|购票|车次|买票',text):
+            pref.train_requested = True
+        when = re.search(r'(?:(20\d\d)[年./-])?(\d{1,2})[月./-](\d{1,2})[日号]?',text)
+        today = date.today()
+        if when:
+            try:
+                travel = date(int(when[1] or today.year),int(when[2]),int(when[3]))
+                if not when[1] and travel<today:
+                    travel = travel.replace(year=today.year+1)
+                pref.travel_date = travel.isoformat()
+            except ValueError:
+                pref.travel_date = None
+            text = text.replace(when[0],' ')
+        for offset,word in enumerate(('今天','明天','后天','大后天')):
+            if word in text:
+                pref.travel_date = (today+timedelta(days=offset)).isoformat()
     changes = list(edits(text,catalog,areas))
     if re.search('随便|你推荐|你安排|帮我选|直接生成',text) and not (pref.areas or pref.stops or changes):
         changes.append(('平遥',False))
@@ -185,14 +205,6 @@ async def customize(req, records):
     if days is not None and (type(days)!=int or not 1<=days<=7) or type(budget)!=int or not 100<=budget<=50000:
         return {'reply':'目前支持 1 至 7 天，人均预算 100 至 50000 元。你想如何调整？'}
     pref.days = days
-    if pref.train_requested:
-        missing = []
-        if not pref.origin: missing.append('出发城市')
-        if not pref.train_destination: missing.append('到达城市')
-        if not pref.travel_date: missing.append('出发日期')
-        if missing:
-            return ask('transport', '如果要查实时车票，还需要告诉我' + '、'.join(missing) + '。例如“从北京到太原，明天坐高铁”。',
-                       ['从北京出发', '明天出发', '只做旅游攻略'])
     pref.areas = [a for a in pref.areas if a in areas]
     pref.stops = [n for n in pref.stops if n in names or n in kinds]
     if re.search('换成去|改去|只去|只想去',text) and any(not remove for _,remove in changes):
@@ -243,6 +255,19 @@ async def customize(req, records):
         return ask('conflict',f"选了{'、'.join(regions)}，按每天一个区域安排至少需要 {len(regions)} 天。想延长还是只保留一处？",
                    ([f'改成{len(regions)}天'] if len(regions)<=7 else []) +
                    ['只去'+r.split('·')[-1] for r in regions[:3]])
+    if pref.train_requested:
+        area = regions[0].split('·')
+        pref.train_destination = area[-1] if area[0] in ('晋中','山西') else area[0]
+        pref.waiting_origin = not pref.origin
+        if not pref.origin:
+            return ask('transport','去'+pref.train_destination+'的车票，从哪个城市出发？可直接回复城市名。',
+                       ['从北京出发','从西安出发','只做旅游攻略'])
+        if pref.origin==pref.train_destination:
+            pref.waiting_origin = True
+            return ask('transport','出发地和目的地相同，需要换一个出发城市吗？',['只做旅游攻略'])
+        if not pref.travel_date or pref.travel_date < date.today().isoformat():
+            return ask('transport',f'{pref.origin}到{pref.train_destination}，哪天出发？请给出有效的未来日期或今天。',
+                       ['今天','明天','后天','只做旅游攻略'])
     # Reserve the cost of requested stops before adding optional visits.
     remaining = budget - sum(p['price'] or 0 for p in chosen)
     timeline, used = [], set()
@@ -298,7 +323,7 @@ async def customize(req, records):
         reply += '还有'+ '、'.join(missing)+'没排下，建议增加天数。'
     if total>budget:
         reply += f'已知项目费用超出预算 {total-budget} 元，可删减项目或调高预算。'
-    reply += '可以继续调整，也可以下载攻略。'
+
     tips = ['开放时间、票价和体验名额请向景区或工坊确认。', '地图连线仅表示游览顺序，出发前请逐站查看导航。']
     if days>1:
         tips.append('建议在'+timeline[0]['title']+'附近安排首晚住宿，未列出的住宿费需另计。')
@@ -315,6 +340,19 @@ async def customize(req, records):
         tips.insert(0, f"已查询 {pref.travel_date} 的 {pref.origin} → {pref.train_destination} 车次，余票和票价以购票时为准。")
     elif pref.train_requested:
         tips.insert(0, transport.get('message', '车票暂时无法查询，请稍后重试。') if transport else '车票暂时无法查询，请稍后重试。')
+    for day in timeline:
+        previous = None
+        for item in day["items"]:
+            if previous:
+                item["leg"] = estimate_leg(previous,item)
+            previous = item
+    reply += '需要导航到第一站吗？'
+    if transport and transport.get("status")=="ok":
+        first = transport["trains"][0]
+        fare = f"有票席位 {first['price']:g} 元起" if first["price"] is not None else "票价待核实"
+        reply += f" {first['train']} 历时 {first['duration']}，{fare}。要前往 12306 购票吗？"
+    else:
+        reply += '要查车次和票价，或前往 12306 购票吗？'
     plan = dict(transport=transport, tips=tips,title=f'{route} · {days} 日游' ,subtitle=f'人均预算 ¥{budget} · 未计交通及待核实费用',
                 source='deepseek' if patch else 'local',days=timeline,
                 budget={'人均上限':budget,'已知项目':total,'可用余额':max(0,budget-total),'total':budget})
@@ -323,3 +361,15 @@ async def customize(req, records):
         suggestions.append(f'改成{days+1}天')
     return dict(stage='ready',preferences=pref,budget=budget,plan=plan,reply=reply,suggestions=suggestions)
 
+
+
+def estimate_leg(a,b):
+    """Illustrative one-car estimate between two known points, never a live quote."""
+    dx = (b['lng']-a['lng'])*cos(radians((a['lat']+b['lat'])/2))
+    distance = 111*hypot(dx,b['lat']-a['lat'])
+    if distance < 0.05:
+        return '同一参考点，具体步行距离请看导航'
+    if distance <= 1:
+        return f'步行约 {ceil(distance*1.3*15)} 分钟 · 免费'
+    km = distance*1.3
+    return f'驾车约 {ceil(km*2)} 分钟 · 打车约 ¥{ceil(8+max(0,km-2)*2)}/车'

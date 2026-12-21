@@ -207,6 +207,11 @@ async def get_config():
         "baidu_map_style_id": os.getenv("BAIDU_MAP_STYLE_ID", "")
     }
 
+@app.get("/api/services")
+def service_status():
+    return heritage_api.services.report()
+
+
 @app.get("/api/health")
 async def health_check():
     """健康检查端点"""

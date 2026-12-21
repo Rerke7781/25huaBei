@@ -9,9 +9,14 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "citys": {"type": "string", "description": "用'|'分隔的城市名称列表"}
+        "citys": {
+          "type": "string",
+          "description": "用'|'分隔的城市名称列表"
+        }
       },
-      "required": ["citys"]
+      "required": [
+        "citys"
+      ]
     }
   },
   {
@@ -24,21 +29,29 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "fromStation": {"type": "string", "description": "出发站的电报码 (例如: 'TYV')"},
-        "toStation": {"type": "string", "description": "到达站的电报码 (例如: 'BJP')"},
-        "date": {"type": "string", "description": "出发日期，格式为YYYY-MM-DD"}
+        "fromStation": {
+          "type": "string",
+          "description": "出发站的电报码 (例如: 'TYV')"
+        },
+        "toStation": {
+          "type": "string",
+          "description": "到达站的电报码 (例如: 'BJP')"
+        },
+        "date": {
+          "type": "string",
+          "description": "出发日期，格式为YYYY-MM-DD"
+        }
       },
-      "required": ["fromStation", "toStation", "date"]
+      "required": [
+        "fromStation",
+        "toStation",
+        "date"
+      ]
     }
   },
   {
     "name": "sequential_thinking",
-    "description": "一个用于逐步思考和解决复杂问题的工具。当你需要将一个大问题拆解成多个小步骤来解决时，调用此工具。",
-    "type": "command",
-    "command": "npx",
-    "args": [
-      "-y",
-      "@modelcontextprotocol/server-sequential-thinking"
-    ]
+    "type": "stdio",
+    "description": "辅助整理单步旅行需求，输入简短需求文本。"
   }
 ]
