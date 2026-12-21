@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大学生旅游规划 - 晋游智绘</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 百度地图API将通过JavaScript动态加载 -->
+    <style>
+        /* ==================== 基础样式 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            /* 响应式根字体大小：基础14px + 视窗宽度的0.5% */
+            font-size: clamp(12px, calc(14px + 0.5vw), 20px);
+        }
+
+        :root {
+            --chat-font-size: 0.75rem;  /* 默认12px */
+            --chat-line-height: 1.0;     /* 单倍行距 */
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            line-height: 1.6;
+            /* 使用相对单位 */
+            font-size: 1rem;
+        }
+
+        /* ==================== 头部导航 ==================== */
+        .header {
+            background: #fff;
+            padding: 1rem 0;
+            border-bottom: 2px solid #ffd700;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #d4af37;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            color: #fff;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #c9a961, #d4af37);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* ==================== 主内容区 ==================== */
+        .main-container {
+            max-width: min(1600px, 95vw);
+            margin: 0 auto;
+            padding: clamp(1rem, 2vw, 2rem);
+        }
+
+        .main-content {
+            display: flex;
+            gap: clamp(1rem, 2vw, 2rem);
+            align-items: flex-start;
+            min-height: calc(100vh - clamp(80px, 10vh, 120px));
+            padding: 0 clamp(0.5rem, 1vw, 1rem);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #444;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+
+        /* ==================== 对话式界面样式 ==================== */
+        .chat-container {
+            background: white;
+            border-radius: clamp(15px, 2vw, 25px);
+            padding: 0;
+            border: 2px solid #d4af37;
+            margin-bottom: clamp(2rem, 3vw, 4rem);
+            overflow: hidden;
+            flex: 0 0 68%;
+            max-width: 68%;
+            min-height: clamp(600px, 70vh, 900px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header {
+            background: #fff;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chat-avatar i {
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-info h3 {
+            color: #d4af37;
+            margin-bottom: 0.3rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .chat-info p {
+            color: #444;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .chat-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4ade80;
+            font-size: 0.9rem;
+        }
+
+        .font-size-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #f5f5f5;
+            padding: 0.5rem 0.8rem;
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .font-size-label {
+            color: #d4af37;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .font-size-input {
+            width: 60px;
+            padding: 0.3rem 0.5rem;
+            border: 2px solid #d4af37;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #d4af37;
+            background: #fff;
+        }
+
+        .font-size-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+
+        .font-size-unit {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .font-size-btn {
+            background: #f5f5f5;
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            width: 28px;
+            height: 28px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .font-size-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #d4af37;
+            transform: scale(1.05);
+        }
+
+        .message-content.expandable {
+            position: relative;
+        }
+
+        .message-content.expandable.collapsed {
+            max-height: 200px;
+            overflow: hidden;
+        }
+
+        .message-content.expandable.collapsed::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(transparent, rgba(26, 15, 10, 0.9));
+            pointer-events: none;
+        }
+
+        .expand-toggle {
+            position: absolute;
+            bottom: 5px;
+            right: 10px;
+            background: rgba(255, 215, 0, 0.8);
+            color: #1a0f0a;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .expand-toggle:hover {
+            background: rgba(255, 215, 0, 1);
+            transform: scale(1.05);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            height: clamp(500px, 65vh, 800px);
+            overflow-y: auto;
+            padding: clamp(1rem, 2vw, 2rem);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.8rem, 1.5vw, 1.5rem);
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            align-items: flex-start;
+        }
+
+        .user-message {
+            align-items: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: clamp(35px, 4vw, 50px);
+            height: clamp(35px, 4vw, 50px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .bot-message .message-avatar {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+        }
+
+        .bot-message .message-avatar i {
+            color: #1a0f0a;
+            font-size: 1rem;
+        }
+
+        .user-message .message-avatar {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        }
+
+        .user-message .message-avatar i {
+            color: white;
+            font-size: 1rem;
+        }
+
+        .message-content {
+            background: #fff;
+            padding: clamp(0.8rem, 2vw, 1.5rem);
+            border-radius: clamp(10px, 2vw, 20px);
+            max-width: 70%;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            font-size: var(--chat-font-size);
+            line-height: var(--chat-line-height);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-message .message-content {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .message-content p {
+            color: #333333;
+            margin-bottom: 0.2rem;
+            line-height: var(--chat-line-height);
+            font-weight: normal;
+            letter-spacing: 0.03em;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-content ul {
+            margin: 0.15rem 0;
+            padding-left: 1rem;
+            line-height: var(--chat-line-height);
+        }
+
+        .message-content li {
+            color: #333333;
+            margin: 0.05rem 0;
+            line-height: var(--chat-line-height);
+            font-weight: normal;
+            letter-spacing: 0.03em;
+        }
+        
+        .message-content ol {
+            margin: 0.15rem 0;
+            padding-left: 1.2rem;
+            line-height: var(--chat-line-height);
+        }
+        
+        /* 处理嵌套列表 */
+        .message-content ul ul,
+        .message-content ol ol,
+        .message-content ul ol,
+        .message-content ol ul {
+            margin: 0;
+            padding-left: 1rem;
+        }
+        
+        /* 处理换行标签间距 */
+        .message-content br {
+            display: block;
+            margin: 0.1rem 0;
+            content: "";
+            line-height: 0.8;
+        }
+        
+        /* 加深strong标签颜色 */
+        .message-content strong {
+            color: #1a1a1a;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+        
+        /* 加深h1-h6标签颜色 */
+        .message-content h1,
+        .message-content h2,
+        .message-content h3,
+        .message-content h4,
+        .message-content h5,
+        .message-content h6 {
+            color: #1a1a1a;
+            font-weight: 600;
+            margin: 0.2rem 0;
+            line-height: var(--chat-line-height);
+            letter-spacing: 0.03em;
+        }
+        
+        /* 加载中消息的特殊样式 */
+        .bot-message.loading {
+            opacity: 0.8;
+        }
+        
+        .bot-message.loading .message-content {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.1));
+            background-size: 200% 100%;
+            animation: loadingShimmer 2s infinite;
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+        
+        @keyframes loadingShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* 确保用户消息在加载时保持正常样式 */
+        .user-message {
+            opacity: 1 !important;
+        }
+        
+        .user-message .message-content {
+            background: rgba(59, 130, 246, 0.1) !important;
+            border-color: rgba(59, 130, 246, 0.3) !important;
+        }
+
+        .chat-input-container {
+            background: #fff;
+            padding: 1.5rem;
+            border-top: 2px solid #d4af37;
+        }
+
+        .quick-questions {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .quick-question-btn {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+            padding: 0.6rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-question-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #d4af37;
+            color: #b8860b;
+            transform: translateY(-2px);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 1rem;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .chat-input input::placeholder {
+            color: #999;
+            font-weight: 400;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            color: #fff;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ==================== 对话话题储存侧边栏 ==================== */
+        .conversation-sidebar {
+            flex: 1;
+            max-width: calc(32% - 1rem);
+            background: white;
+            border-radius: clamp(15px, 2vw, 25px);
+            border: 2px solid #d4af37;
+            overflow: hidden;
+            min-height: clamp(600px, 70vh, 900px);
+            position: sticky;
+            top: clamp(1rem, 2vw, 2rem);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            background: #fff;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .sidebar-header h3 {
+            color: #d4af37;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+        }
+
+        .new-route-btn {
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            color: #fff;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .new-route-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .route-list {
+            padding: 1rem;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .route-item {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .route-item:hover {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .route-item.active {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .route-title {
+            color: #d4af37;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .route-info {
+            color: #444;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .route-destination {
+            color: #4ade80;
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+
+        .route-duration {
+            color: #8b4513;
+            font-size: 0.75rem;
+        }
+
+        .route-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #8b4513;
+        }
+
+        .route-date {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .route-actions {
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .route-item:hover .route-actions {
+            opacity: 1;
+        }
+
+        .route-action-btn {
+            background: none;
+            border: none;
+            color: #8b4513;
+            cursor: pointer;
+            padding: 0.2rem;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .route-action-btn:hover {
+            color: #d4af37;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .sidebar-footer {
+            background: #fff;
+            padding: 1rem 1.5rem;
+            border-top: 2px solid #d4af37;
+        }
+
+        .storage-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #555;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .storage-info i {
+            color: #4ade80;
+        }
+
+        /* ==================== 当前路线展示 ==================== */
+        .current-route-display {
+            background: #f5f5f5;
+            margin: 1rem;
+            border-radius: 15px;
+            border: 2px solid #d4af37;
+            overflow: hidden;
+        }
+
+        .current-route-header {
+            background: rgba(212, 175, 55, 0.1);
+            padding: 1rem;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .current-route-header h4 {
+            color: #d4af37;
+            font-size: 1rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+        }
+
+        .current-route-content {
+            padding: 1rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        .route-summary h5,
+        .route-plan-summary h5 {
+            color: #ffd700;
+            font-size: 0.9rem;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .attractions-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .attraction-tag {
+            background: linear-gradient(135deg, #d4af37, #c9a961);
+            color: #fff;
+            padding: 0.3rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .route-plan-summary p {
+            color: #000000;
+            font-size: 0.95rem;
+            margin: 0.4rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .route-meta {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        
+        .route-meta p {
+            color: #555;
+            font-size: 0.9rem;
+            margin: 0.3rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .route-placeholder {
+            text-align: center;
+            color: #555;
+            padding: 1rem 0;
+            font-weight: 500;
+        }
+
+        .route-placeholder i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .route-placeholder p {
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .route-summary {
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .route-summary h5 {
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .route-destinations {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0;
+        }
+
+        .route-destinations li {
+            background: #fff;
+            padding: 0.6rem;
+            margin-bottom: 0.4rem;
+            border-radius: 8px;
+            border-left: 3px solid #d4af37;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .route-destinations li i {
+            color: #d4af37;
+            font-size: 0.7rem;
+        }
+
+        .route-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+            font-size: 0.8rem;
+        }
+
+        .route-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .route-info-label {
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .route-info-value {
+            color: #d4af37;
+            font-weight: 600;
+        }
+
+        /* ==================== 地图展示 ==================== */
+        .map-display {
+            background: #f5f5f5;
+            margin: 1rem;
+            border-radius: 15px;
+            border: 2px solid #d4af37;
+            overflow: hidden;
+        }
+
+        .map-header {
+            background: rgba(212, 175, 55, 0.1);
+            padding: 1rem;
+            border-bottom: 2px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .map-header h4 {
+            color: #d4af37;
+            font-size: 1rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+        }
+
+        .map-toggle-btn {
+            background: none;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #d4af37;
+            padding: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .map-toggle-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #d4af37;
+        }
+
+        .map-container {
+            position: relative;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 200px;
+            transition: height 0.3s ease;
+        }
+        
+        .map-container.map-expanded {
+            height: 400px;
+        }
+
+        .map-placeholder {
+            text-align: center;
+            color: #555;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .map-placeholder i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .map-placeholder p {
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        #baiduMap {
+            width: 100%;
+            height: 200px;
+            display: block;
+        }
+
+        .map-expanded #baiduMap {
+            height: 400px !important;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .map-control-btn {
+            background: rgba(26, 15, 10, 0.9);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            color: #ffd700;
+            padding: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .map-control-btn:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+        }
+
+        /* ==================== 空状态 ==================== */
+        .empty-routes {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .empty-routes i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #888;
+        }
+
+        .empty-routes p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* ==================== 结果展示 ==================== */
+        .results-section {
+            background: linear-gradient(135deg, #2c1810, #1a0f0a);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(255, 215, 0, 0.1);
+            margin-top: 2rem;
+        }
+
+        .results-title {
+            color: #ffd700;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .result-item {
+            background: rgba(26, 15, 10, 0.7);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #ffd700;
+        }
+
+        .result-item h4 {
+            color: #ffd700;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-item p {
+            color: #b8b8b8;
+            margin: 0.3rem 0;
+        }
+
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .conversation-sidebar {
+                width: 100%;
+                position: static;
+                order: -1;
+                max-width: none;
+                min-height: 400px;
+            }
+            
+            .chat-container {
+                width: 100%;
+                max-width: none;
+                flex: none;
+                min-height: 600px;
+            }
+            
+            .chat-messages {
+                height: 450px;
+            }
+        }
+
+            @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .chat-messages {
+                height: 400px;
+                padding: 1rem;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .quick-questions {
+                flex-direction: column;
+            }
+
+            .quick-question-btn {
+                justify-content: center;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .back-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .conversation-sidebar {
+                margin-bottom: 2rem;
+            }
+
+            .chat-controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .font-size-controls {
+                order: -1;
+            }
+
+            .font-size-controls {
+                flex-wrap: wrap;
+                padding: 0.4rem 0.6rem;
+            }
+            
+            .font-size-input {
+                width: 50px;
+            }
+            
+            .font-size-btn {
+                width: 25px;
+                height: 25px;
+                font-size: 0.8rem;
+            }
+
+            .message-content.expandable.collapsed {
+                max-height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 调试信息 - 如果看到这个说明HTML基本加载正常 -->
+    <div id="debug-info" style="position: fixed; top: 0; left: 0; background: red; color: white; padding: 10px; z-index: 9999; font-size: 14px;">
+        🔧 页面加载中... 如果一直显示这个，说明JavaScript有错误
+    </div>
+    
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="index-ctrip.html" class="logo">
+                <i class="fas fa-mountain"></i>
+                <span>晋游智绘</span>
+            </a>
+            <a href="index-ctrip.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                返回首页
+            </a>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-container">
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 对话式规划区域 -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-avatar">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="chat-info">
+                        <h3>晋游小助手</h3>
+                        <p>你的专属山西文化游规划助手</p>
+                    </div>
+                    <div class="chat-controls">
+                        <div class="font-size-controls">
+                            <span class="font-size-label">字号</span>
+                            <button class="font-size-btn" onclick="decreaseFontSize()" title="减小">-</button>
+                            <input type="number" id="fontSizeInput" class="font-size-input" value="12" min="12" max="24" step="1" onchange="setCustomFontSize(this.value)">
+                            <span class="font-size-unit">px</span>
+                            <button class="font-size-btn" onclick="increaseFontSize()" title="增大">+</button>
+                        </div>
+                        <div class="chat-status">
+                            <span class="status-dot"></span>
+                            <span>在线</span>
+                        </div>
+                    </div>
+                </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>你好！我是晋游小助手，专门为大学生提供山西文化深度游规划服务！🎓</p>
+                        <p>我可以帮你：</p>
+                        <ul>
+                            <li>💰 制定预算方案</li>
+                            <li>🚂 规划文化路线</li>
+                            <li>🏨 推荐住宿选择</li>
+                            <li>🏛️ 推荐山西文化景点</li>
+                            <li>🚄 查询火车票信息</li>
+                        </ul>
+                        <p>请告诉我你的需求，我会为你量身定制山西文化之旅！你也可以直接问我"查询北京到太原的火车票"这样的问题。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="quick-questions">
+                    <button class="quick-question-btn" onclick="askQuickQuestion('budget')">
+                        <i class="fas fa-calculator"></i>
+                        预算规划
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('route')">
+                        <i class="fas fa-route"></i>
+                        路线规划
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('accommodation')">
+                        <i class="fas fa-bed"></i>
+                        住宿推荐
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('attractions')">
+                        <i class="fas fa-map-marker-alt"></i>
+                        景点推荐
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('train')">
+                        <i class="fas fa-train"></i>
+                        火车票查询
+                    </button>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="输入你的问题或需求..." maxlength="200">
+                    <button class="send-btn" id="sendButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 旅游路线记录侧边栏 -->
+        <div class="conversation-sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-route"></i> 文化路线</h3>
+                <button class="new-route-btn" onclick="createNewRoute()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <!-- 当前路线展示 -->
+            <div class="current-route-display" id="currentRouteDisplay">
+                <div class="current-route-header">
+                    <h4><i class="fas fa-map-marked-alt"></i> 当前规划路线</h4>
+                    <button class="route-action-btn" onclick="clearCurrentRoute()" title="清除路线">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                <div class="current-route-content" id="currentRouteContent">
+                    <div class="route-placeholder">
+                        <i class="fas fa-route"></i>
+                        <p>开始对话规划你的山西文化之旅</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 百度地图展示 -->
+            <div class="map-display" id="mapDisplay">
+                <div class="map-header">
+                    <h4><i class="fas fa-map"></i> 路线地图</h4>
+                    <button class="map-toggle-btn" id="mapToggleBtn" onclick="toggleMap()">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                <div class="map-container" id="mapContainer">
+                    <div id="baiduMap" style="width: 100%; height: 200px;"></div>
+                    <div class="map-placeholder" id="mapPlaceholder">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <p>规划景点后将在地图上显示位置</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="route-list" id="routeList">
+                <!-- 路线列表将由JS动态生成 -->
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="storage-info">
+                    <i class="fas fa-database"></i>
+                    <span>本地存储</span>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <h2 class="results-title">规划结果</h2>
+            <div id="resultsContent"></div>
+        </div>
+    </main>
+
+    <script>
+        // ==================== 全局状态变量 ====================
+        let conversationHistory = [];
+        let currentRouteId = null;
+        let routes = [];
+        let baiduMap = null;
+        let mapMarkers = [];
+        let routePolylines = [];
+        let isMapExpanded = false;
+        
+        // 简单的响应缓存
+        let responseCache = new Map();
+
+        /** 对话与 /api/config 的后端根地址：正常从地址栏推断；若用 file:// 双击打开 html，则固定连本机 8520 */
+        function getApiOrigin() {
+            const p = window.location.protocol;
+            if (p === 'http:' || p === 'https:') {
+                return window.location.origin;
+            }
+            return 'http://127.0.0.1:8520';
+        }
+
+        // 字体大小设置
+        let currentFontSize = 'medium';
+
+        // ==================== 初始化与事件绑定 ====================
+
+        // 全局错误处理
+        window.addEventListener('error', function(event) {
+            console.error('全局JavaScript错误:', event.error);
+            updateDebugInfo('⚠️ JavaScript错误: ' + event.error.message, 'error');
+        });
+
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('未处理的Promise拒绝:', event.reason);
+            updateDebugInfo('⚠️ Promise错误: ' + event.reason, 'error');
+        });
+
+        // DOM加载完成后执行初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 DOMContentLoaded 事件触发');
+            init();
+        });
+
+        /**
+         * 统一的初始化函数
+         */
+        function init() {
+            try {
+                updateDebugInfo('✅ DOM加载完成，JS开始运行', 'success');
+
+                // 核心功能初始化
+                setupEventListeners();
+                loadRoutes();
+                loadFontSize();
+                
+                // 添加欢迎消息
+                addWelcomeMessage();
+                
+                // 地图功能异步加载，不阻塞主要功能
+                setTimeout(() => {
+                    loadBaiduMapAPI().catch(error => {
+                        console.warn('地图加载失败，但不影响其他功能:', error);
+                    });
+                }, 1000);
+
+                // 3秒后隐藏调试信息
+                setTimeout(() => {
+                    const debugInfo = document.getElementById('debug-info');
+                    if (debugInfo) debugInfo.style.display = 'none';
+                }, 3000);
+
+                console.log('✅ 初始化完成');
+            } catch (error) {
+                console.error('❌ 初始化失败:', error);
+                updateDebugInfo('❌ 初始化失败: ' + error.message, 'error');
+            }
+        }
+        
+        /**
+         * 添加欢迎消息
+         */
+        function addWelcomeMessage() {
+            const messagesContainer = document.getElementById('chatMessages');
+            if (messagesContainer && messagesContainer.children.length === 0) {
+                const welcomeMessage = `你好！我是晋游小助手，专门为大学生提供山西文化深度游规划服务！🎓
+
+我可以帮你：
+• 💰 制定预算方案
+• 🚂 规划文化路线  
+• 🏨 推荐住宿选择
+• 🏛️ 推荐山西文化景点
+• 🚄 查询火车票信息
+
+请告诉我你的需求，我会为你量身定制山西文化之旅！你也可以直接问我"查询北京到太原的火车票"这样的问题。`;
+                
+                addBotMessage(welcomeMessage);
+            }
+        }
+
+        /**
+         * 设置所有事件监听器
+         */
+        function setupEventListeners() {
+            const sendButton = document.getElementById('sendButton');
+            const chatInput = document.getElementById('chatInput');
+
+            if (sendButton) {
+                sendButton.addEventListener('click', sendMessage);
+            }
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            }
+            console.log('✅ 事件监听器设置完成');
+        }
+
+        /**
+         * 更新页面顶部的调试信息
+         * @param {string} message - 要显示的消息
+         * @param {'success'|'error'|'info'} type - 消息类型
+         */
+        function updateDebugInfo(message, type = 'info') {
+            const debugInfo = document.getElementById('debug-info');
+            if (debugInfo) {
+                debugInfo.textContent = message;
+                debugInfo.style.background = type === 'success' ? 'green' : (type === 'error' ? 'red' : 'blue');
+                debugInfo.style.display = 'block';
+            }
+        }
+
+        // ==================== 聊天与AI交互 ====================
+
+        /**
+         * 发送用户消息并触发AI响应
+         */
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addUserMessage(message);
+            input.value = '';
+            
+            // 检查缓存
+            const cacheKey = message.toLowerCase().trim();
+            if (responseCache.has(cacheKey)) {
+                const cachedResponse = responseCache.get(cacheKey);
+                addBotMessage(cachedResponse);
+                await parseAndDisplayRouteOnMap(message, cachedResponse);
+                return;
+            }
+            
+            // 添加加载提示
+            const loadingMessageId = addBotMessage("🤔 正在思考中，请稍候...", "loading");
+            
+            // 添加动态加载效果
+            let loadingDots = 0;
+            const loadingInterval = setInterval(() => {
+                // 只更新特定ID的加载消息
+                const loadingElement = document.getElementById(loadingMessageId);
+                // 三重检查：元素存在、有loading类、是bot消息
+                if (loadingElement && 
+                    loadingElement.classList.contains('loading') && 
+                    loadingElement.classList.contains('bot-message')) {
+                    loadingDots = (loadingDots + 1) % 4;
+                    const dots = '.'.repeat(loadingDots);
+                    // 确保只选择当前loading消息下的message-content
+                    const content = loadingElement.querySelector('.message-content');
+                    if (content) {
+                        content.innerHTML = `<p style="color: #333333; letter-spacing: 0.03em;">🤔 正在思考中${dots}</p>`;
+                    }
+                } else {
+                    clearInterval(loadingInterval);
+                }
+            }, 500);
+
+            try {
+                // 创建一个带超时的fetch请求
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 50000); // 50秒超时，支持复杂查询
+                
+                // 调用后端AI接口
+                const response = await fetch(`${getApiOrigin()}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message, conversation_id: currentRouteId || 'default' }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const aiReply = data.reply || data.response || "抱歉，我暂时无法回答这个问题。";
+
+                // 移除加载提示并显示AI回复
+                clearInterval(loadingInterval);
+                removeBotMessage(loadingMessageId);
+                addBotMessage(aiReply);
+
+                // 缓存响应（限制缓存大小）
+                if (responseCache.size < 50) {
+                    responseCache.set(cacheKey, aiReply);
+                }
+
+                // 解析AI回复并在地图上显示路线
+                await parseAndDisplayRouteOnMap(message, aiReply);
+
+            } catch (error) {
+                console.error('AI对话失败:', error);
+                clearInterval(loadingInterval);
+                removeBotMessage(loadingMessageId);
+                
+                if (error.name === 'AbortError') {
+                    addBotMessage("⏰ 响应超时，请尝试提出更简单的问题或稍后重试。", "error");
+                } else {
+                    const msg = (error && error.message) ? error.message : String(error);
+                    const isFetchFail = /failed to fetch|networkerror|load failed/i.test(msg);
+                    const hint = isFetchFail
+                        ? '\n\n常见原因：①未在项目目录运行并保持 python main.py（端口 8520）；②请用浏览器打开 http://127.0.0.1:8520/student-planning ，不要直接双击本地 html 文件；③系统代理/VPN 把 localhost 流量拦截了，可先关闭代理再试。'
+                        : '';
+                    addBotMessage(`抱歉，服务暂时遇到问题: ${msg}。${hint}`, "error");
+                }
+            }
+        }
+
+        /**
+         * 将用户消息添加到聊天窗口
+         * @param {string} message - 用户输入的消息
+         */
+        function addUserMessage(message) {
+            const messagesContainer = document.getElementById('chatMessages');
+            if (!messagesContainer) return;
+            const messageId = `msg_user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.id = messageId;
+            messageDiv.innerHTML = `
+                <div class="message-avatar"><i class="fas fa-user"></i></div>
+                <div class="message-content"><p>${message}</p></div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            saveMessageToRoute({ id: messageId, type: 'user', content: message });
+            scrollToBottom();
+        }
+
+        /**
+         * 将机器人消息添加到聊天窗口
+         * @param {string} message - 机器人返回的消息
+         * @param {string} type - 消息类型 (e.g., 'loading', 'error')
+         * @returns {string} - 消息元素的ID
+         */
+        function addBotMessage(message, type = 'normal') {
+            const messagesContainer = document.getElementById('chatMessages');
+            if (!messagesContainer) {
+                console.error('addBotMessage: 找不到 #chatMessages');
+                return '';
+            }
+            const messageId = `msg_bot_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message bot-message ${type}`;
+            messageDiv.id = messageId;
+
+            const formattedContent = formatMarkdownMessage(message);
+            
+            // 检查内容是否过长，需要折叠功能
+            const needsCollapse = message.length > 500;
+            const contentClass = needsCollapse ? 'message-content expandable collapsed' : 'message-content';
+            const expandButton = needsCollapse ? '<button class="expand-toggle" onclick="toggleMessageExpand(this)">展开</button>' : '';
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar"><i class="fas fa-graduation-cap"></i></div>
+                <div class="${contentClass}">${formattedContent}${expandButton}</div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+
+            if (type !== 'loading') {
+                saveMessageToRoute({ id: messageId, type: 'bot', content: message });
+            }
+            scrollToBottom();
+            return messageId;
+        }
+
+        /**
+         * 移除指定ID的机器人消息
+         * @param {string} messageId - 要移除的消息ID
+         */
+        function removeBotMessage(messageId) {
+            const messageElement = document.getElementById(messageId);
+            if (messageElement) {
+                messageElement.remove();
+            }
+        }
+
+        /**
+         * 点击快速提问按钮
+         * @param {string} type - 问题类型
+         */
+        function askQuickQuestion(type) {
+            const questions = {
+                'budget': '我想做预算规划，请帮我制定一个合理的山西文化游预算方案',
+                'route': '我想规划山西文化路线，请帮我推荐最优的旅游路线',
+                'accommodation': '我想找住宿，请帮我推荐山西性价比高的住宿选择',
+                'attractions': '我想去山西景点游玩，请帮我推荐适合学生的文化景点',
+                'train': '我想查询去太原的火车票'
+            };
+            const question = questions[type];
+            if (question) {
+                document.getElementById('chatInput').value = question;
+                sendMessage();
+            }
+        }
+
+        /**
+         * 滚动聊天窗口到底部
+         */
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('chatMessages');
+            if (!messagesContainer) return;
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // ==================== 路线管理 (LocalStorage) ====================
+
+        /**
+         * 从LocalStorage加载路线
+         */
+        function loadRoutes() {
+            try {
+                const savedRoutes = localStorage.getItem('studentPlanningRoutes');
+                if (savedRoutes) {
+                    const parsed = JSON.parse(savedRoutes);
+                    routes = Array.isArray(parsed) ? parsed : [];
+                }
+            } catch (e) {
+                console.warn('路线数据损坏，已重置本地路线缓存:', e);
+                routes = [];
+                try {
+                    localStorage.removeItem('studentPlanningRoutes');
+                } catch (_) {}
+            }
+            // 不自动创建默认路线，让用户手动创建
+            if (routes.length > 0) {
+                currentRouteId = routes[0].id;
+                renderRoutes();
+                switchToRoute(currentRouteId);
+            } else {
+                // 如果没有路线，显示空状态
+                renderRoutes();
+            }
+        }
+
+        /**
+         * 保存路线到LocalStorage
+         */
+        function saveRoutes() {
+            localStorage.setItem('studentPlanningRoutes', JSON.stringify(routes));
+        }
+
+        /**
+         * 渲染路线列表
+         */
+        function renderRoutes() {
+            const routeList = document.getElementById('routeList');
+            if (!routeList) return;
+            
+            if (routes.length === 0) {
+                routeList.innerHTML = `<div class="empty-routes"><i class="fas fa-route"></i><p>点击 + 创建新路线</p></div>`;
+                return;
+            }
+            
+            routeList.innerHTML = routes.map(route => `
+                <div class="route-item ${route.id === currentRouteId ? 'active' : ''}" onclick="switchToRoute('${route.id}')">
+                    <div class="route-title"><i class="fas fa-map-marker-alt"></i> ${route.title}</div>
+                    <div class="route-meta">
+                        <div class="route-date"><i class="fas fa-clock"></i> ${formatDate(route.updatedAt)}</div>
+                        <div class="route-actions">
+                            <button class="route-action-btn" onclick="deleteRoute(event, '${route.id}')" title="删除"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * 创建新路线
+         */
+        function createNewRoute() {
+            const title = prompt('请输入新路线的标题:', `山西文化游 ${routes.length + 1}`);
+            if (!title || !title.trim()) return;
+            
+            const newRoute = {
+                id: `route_${Date.now()}`,
+                title: title.trim(),
+                attractions: [],
+                messages: [],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            
+            routes.unshift(newRoute);
+            switchToRoute(newRoute.id);
+        }
+
+        /**
+         * 切换到指定路线
+         * @param {string} routeId - 路线ID
+         */
+        function switchToRoute(routeId) {
+            const route = routes.find(r => r.id === routeId);
+            if (!route) return;
+            
+            currentRouteId = routeId;
+            route.updatedAt = new Date().toISOString();
+
+            // 重新渲染对话历史
+            const messagesContainer = document.getElementById('chatMessages');
+            if (!messagesContainer) {
+                console.error('switchToRoute: 找不到 #chatMessages');
+                return;
+            }
+            messagesContainer.innerHTML = '';
+            (route.messages || []).forEach(msg => {
+                if (msg.type === 'user') {
+                    // 直接添加用户消息，不保存到路线
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message user-message';
+                    messageDiv.innerHTML = `
+                        <div class="message-avatar"><i class="fas fa-user"></i></div>
+                        <div class="message-content"><p>${msg.content}</p></div>
+                    `;
+                    messagesContainer.appendChild(messageDiv);
+                } else {
+                    // 直接添加机器人消息，不保存到路线
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message bot-message';
+                    messageDiv.innerHTML = `
+                        <div class="message-avatar"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="message-content">${formatMarkdownMessage(msg.content)}</div>
+                    `;
+                    messagesContainer.appendChild(messageDiv);
+                }
+            });
+
+            if (!route.messages || route.messages.length === 0) {
+                 addBotMessage(`欢迎规划新路线: "${route.title}"！请告诉我你的需求。`);
+            }
+
+            saveRoutes();
+            renderRoutes();
+            updateCurrentRouteDisplay();
+            updateMapWithAttractions(route.attractions || []);
+        }
+
+        /**
+         * 删除路线
+         * @param {Event} event - 点击事件
+         * @param {string} routeId - 路线ID
+         */
+        function deleteRoute(event, routeId) {
+            event.stopPropagation();
+            if (routes.length <= 1) {
+                alert('至少需要保留一个路线！');
+                return;
+            }
+            if (confirm('确定要删除这个路线吗？')) {
+                routes = routes.filter(r => r.id !== routeId);
+            if (currentRouteId === routeId) {
+                    currentRouteId = routes.length > 0 ? routes[0].id : null;
+                }
+                saveRoutes();
+            renderRoutes();
+                if (currentRouteId) {
+                    switchToRoute(currentRouteId);
+                }
+            }
+        }
+
+        /**
+         * 保存消息到当前路线
+         * @param {object} messageObj - 消息对象 {id, type, content}
+         */
+        function saveMessageToRoute(messageObj) {
+            const route = routes.find(r => r.id === currentRouteId);
+            if (route) {
+                if (!route.messages) route.messages = [];
+                route.messages.push(messageObj);
+                route.updatedAt = new Date().toISOString();
+                saveRoutes();
+            }
+        }
+
+        // ==================== 地图核心功能 ====================
+
+        const shanxiAttractionCoords = {
+            // 主要城市
+            '太原': { lat: 37.8706, lng: 112.5489, city: '太原', station: '太原站', type: '城市' },
+            '大同': { lat: 40.0761, lng: 113.2915, city: '大同', station: '大同站', type: '城市' },
+            '晋中': { lat: 37.6872, lng: 112.7528, city: '晋中', station: '晋中站', type: '城市' },
+            '临汾': { lat: 36.0841, lng: 111.5179, city: '临汾', station: '临汾西站', type: '城市' },
+            '运城': { lat: 35.0228, lng: 111.0073, city: '运城', station: '运城北站', type: '城市' },
+            
+            // 著名景点
+            '平遥古城': { lat: 37.1951, lng: 112.1786, city: '晋中', station: '平遥古城站', type: '古城' },
+            '五台山': { lat: 39.0150, lng: 113.5669, city: '忻州', station: '五台山站', type: '佛教圣地' },
+            '云冈石窟': { lat: 40.1123, lng: 113.1343, city: '大同', station: '大同站', type: '石窟' },
+            '悬空寺': { lat: 39.6656, lng: 113.7178, city: '大同', station: '浑源站', type: '古建筑' },
+            '乔家大院': { lat: 37.4064, lng: 112.1311, city: '晋中', station: '祁县东站', type: '民居' },
+            '王家大院': { lat: 37.0167, lng: 111.8167, city: '晋中', station: '灵石东站', type: '民居' },
+            '晋祠': { lat: 37.7089, lng: 112.4356, city: '太原', station: '太原站', type: '古建筑群' },
+            '壶口瀑布': { lat: 36.1433, lng: 110.45, city: '临汾', station: '临汾西站', type: '自然景观' },
+            '恒山': { lat: 39.6656, lng: 113.7178, city: '大同', station: '浑源站', type: '名山' },
+            
+            // 其他重要景点
+            '应县木塔': { lat: 39.5597, lng: 113.1944, city: '朔州', station: '应县站', type: '古建筑' },
+            '华严寺': { lat: 40.0761, lng: 113.2915, city: '大同', station: '大同站', type: '寺庙' },
+            '善化寺': { lat: 40.0761, lng: 113.2915, city: '大同', station: '大同站', type: '寺庙' },
+            '解州关帝庙': { lat: 35.2033, lng: 110.9167, city: '运城', station: '运城北站', type: '庙宇' },
+            '永乐宫': { lat: 34.8167, lng: 110.4167, city: '运城', station: '运城北站', type: '道观' },
+            '洪洞大槐树': { lat: 36.2544, lng: 111.6742, city: '临汾', station: '洪洞西站', type: '文化遗址' },
+            '广胜寺': { lat: 36.0667, lng: 111.7167, city: '临汾', station: '霍州东站', type: '寺庙' },
+            '蒲津渡遗址': { lat: 34.8333, lng: 110.4167, city: '运城', station: '永济北站', type: '遗址' }
+        };
+
+        /**
+         * 动态加载百度地图API
+         */
+        async function loadBaiduMapAPI() {
+            let baiduMapAK = null;
+            
+            // 方案1: 尝试从后端API获取
+            try {
+                console.log('🔄 开始加载百度地图API配置...');
+                const response = await fetch(`${getApiOrigin()}/api/config`);
+                if (response.ok) {
+                    const config = await response.json();
+                    baiduMapAK = config.baidu_map_browser_ak || config.baidu_map_ak;
+                    console.log('📋 从后端获取到配置:', baiduMapAK ? '已配置' : '未配置');
+                }
+            } catch (error) {
+                console.warn('⚠️ 无法从后端获取配置（可能是直接打开HTML文件）:', error.message);
+            }
+            
+            // 方案2: 从localStorage读取
+            if (!baiduMapAK) {
+                baiduMapAK = localStorage.getItem('baidu_map_ak');
+                if (baiduMapAK) {
+                    console.log('📋 从localStorage读取到API密钥');
+                }
+            }
+            
+            // 方案3: 如果还是没有，显示输入提示
+            if (!baiduMapAK) {
+                console.warn('❌ 百度地图API密钥未配置');
+                showBaiduMapKeyInput();
+                return;
+            }
+
+            // 保存到localStorage以便下次使用
+            localStorage.setItem('baidu_map_ak', baiduMapAK);
+            console.log('✅ API密钥配置正常，开始加载百度地图脚本...');
+
+            // 初始化地图回调函数
+            window.initializeBaiduMap = () => {
+                console.log('🗺️ 百度地图API加载完成，开始初始化地图...');
+                try {
+                    const mapContainer = document.getElementById('baiduMap');
+                    if (!mapContainer) {
+                        console.error('❌ 地图容器不存在');
+                        return;
+                    }
+                    
+                    baiduMap = new BMap.Map("baiduMap");
+                    const shanxiCenter = new BMap.Point(112.5489, 37.8706);
+                    baiduMap.centerAndZoom(shanxiCenter, 7);
+                    baiduMap.enableScrollWheelZoom(true);
+                    baiduMap.addControl(new BMap.NavigationControl());
+                    
+                    console.log('🎉 地图初始化成功！');
+                    updateDebugInfo('🗺️ 地图初始化成功', 'success');
+                    
+                    // 隐藏地图占位符
+                    const placeholder = document.getElementById('mapPlaceholder');
+                    if (placeholder) {
+                        placeholder.style.display = 'none';
+                    }
+                } catch (mapError) {
+                    console.error('❌ 地图初始化失败:', mapError);
+                    updateDebugInfo('❌ 地图初始化失败: ' + mapError.message, 'error');
+                }
+            };
+
+            // 加载百度地图脚本
+            const script = document.createElement('script');
+            script.src = `https://api.map.baidu.com/api?v=3.0&ak=${baiduMapAK}&callback=initializeBaiduMap`;
+            script.onerror = (error) => {
+                console.error('❌ 百度地图脚本加载失败:', error);
+                updateDebugInfo('❌ 地图脚本加载失败，请检查API密钥是否正确', 'error');
+                showBaiduMapKeyInput();
+            };
+            
+            console.log('📜 添加百度地图脚本:', script.src.replace(baiduMapAK, baiduMapAK.substring(0, 8) + '...'));
+            document.head.appendChild(script);
+        }
+
+        /**
+         * 显示百度地图API密钥输入框
+         */
+        function showBaiduMapKeyInput() {
+            const mapDisplay = document.getElementById('mapDisplay');
+            if (!mapDisplay) return;
+            
+            const mapContainer = document.getElementById('mapContainer');
+            if (!mapContainer) return;
+            
+            // 检查是否已经显示过输入框
+            if (document.getElementById('baiduMapKeyInput')) return;
+            
+            const keyInputHTML = `
+                <div id="baiduMapKeyInput" style="padding: 1.5rem; text-align: center; background: rgba(212, 175, 55, 0.1); border-radius: 10px; margin: 1rem;">
+                    <h4 style="color: #d4af37; margin-bottom: 1rem;">
+                        <i class="fas fa-map"></i> 百度地图API配置
+                    </h4>
+                    <p style="color: #666; margin-bottom: 1rem; font-size: 0.9rem;">
+                        地图功能需要百度地图API密钥。请前往
+                        <a href="https://lbsyun.baidu.com/apiconsole/key" target="_blank" style="color: #d4af37; text-decoration: underline;">
+                            百度地图开放平台
+                        </a>
+                        申请密钥（选择"浏览器端"类型），然后输入下方：
+                    </p>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <input 
+                            type="text" 
+                            id="baiduMapKeyInputField" 
+                            placeholder="请输入百度地图API密钥" 
+                            style="flex: 1; padding: 0.8rem; border: 2px solid #d4af37; border-radius: 8px; font-size: 0.9rem;"
+                        >
+                        <button 
+                            onclick="saveBaiduMapKey()" 
+                            style="padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #d4af37, #c9a961); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;"
+                        >
+                            保存并加载
+                        </button>
+                    </div>
+                    <p style="color: #999; font-size: 0.8rem; margin: 0;">
+                        <i class="fas fa-info-circle"></i> 密钥将保存在浏览器本地，不会上传到服务器
+                    </p>
+                </div>
+            `;
+            
+            mapContainer.innerHTML = keyInputHTML;
+        }
+
+        /**
+         * 保存百度地图API密钥并重新加载地图
+         */
+        function saveBaiduMapKey() {
+            const keyInput = document.getElementById('baiduMapKeyInputField');
+            const apiKey = keyInput ? keyInput.value.trim() : '';
+            
+            if (!apiKey) {
+                alert('请输入百度地图API密钥');
+                return;
+            }
+            
+            // 保存到localStorage
+            localStorage.setItem('baidu_map_ak', apiKey);
+            console.log('✅ API密钥已保存');
+            
+            // 重新加载地图
+            loadBaiduMapAPI();
+        }
+
+        /**
+         * 从AI回复中解析路线并在地图上显示
+         * @param {string} userMessage - 用户的原始消息
+         * @param {string} aiReply - AI的回复
+         */
+        async function parseAndDisplayRouteOnMap(userMessage, aiReply) {
+            console.log('🔍 开始解析路线信息...');
+            console.log('用户消息:', userMessage);
+            console.log('AI回复:', aiReply);
+            
+            const combinedText = userMessage + ' ' + aiReply;
+            const attractions = extractAttractionsFromText(combinedText);
+            
+            console.log('🎯 提取到的景点:', attractions);
+
+            // 更新当前路线
+            const route = routes.find(r => r.id === currentRouteId);
+            if(route) {
+                route.attractions = attractions;
+                saveRoutes();
+                updateCurrentRouteDisplay();
+                console.log('💾 路线信息已保存');
+            }
+
+            // 立即在地图上显示景点和路线
+            if (attractions.length > 0) {
+                console.log('🗺️ 开始在地图上绘制路线...');
+                updateMapWithAttractions(attractions);
+                
+                // 显示路线绘制成功的提示
+                setTimeout(() => {
+                    updateDebugInfo(`🎨 已绘制${attractions.length}个景点的路线`, 'success');
+                }, 1000);
+            } else {
+                console.log('⚠️ 未找到可标记的景点');
+            }
+        }
+
+        /**
+         * 从文本中提取已知的山西景点
+         * @param {string} text - 要分析的文本
+         * @returns {string[]} - 找到的景点名称数组
+         */
+        function extractAttractionsFromText(text) {
+            const foundAttractions = [];
+            for (const attraction in shanxiAttractionCoords) {
+                if (text.includes(attraction) && !foundAttractions.includes(attraction)) {
+                    foundAttractions.push(attraction);
+                }
+            }
+            return foundAttractions;
+        }
+
+        /**
+         * 更新地图上的标记和路线
+         * @param {string[]} attractions - 景点名称数组
+         */
+        function updateMapWithAttractions(attractions) {
+            if (!baiduMap || !attractions) {
+                console.warn('地图未初始化或无景点信息');
+                return;
+            }
+
+            // 清除旧的覆盖物
+            baiduMap.clearOverlays();
+            mapMarkers = [];
+            routePolylines = [];
+
+            const points = [];
+            attractions.forEach((attractionName, index) => {
+                const coords = shanxiAttractionCoords[attractionName];
+                if (coords) {
+                    const point = new BMap.Point(coords.lng, coords.lat);
+                    points.push(point);
+
+                    // 添加标记
+                    const marker = new BMap.Marker(point);
+                    baiduMap.addOverlay(marker);
+                    mapMarkers.push(marker);
+
+                    // 添加标签
+                    const label = new BMap.Label(`${index + 1}. ${attractionName}`, { 
+                        offset: new BMap.Size(20, -10) 
+                    });
+                    label.setStyle({
+                        color: "#fff",
+                        backgroundColor: "#ffd700",
+                        border: "1px solid #ffed4e",
+                        borderRadius: "3px",
+                        padding: "2px 5px",
+                        fontSize: "12px",
+                        fontWeight: "bold"
+                    });
+                    marker.setLabel(label);
+
+                    // 添加信息窗口
+                    const attractionInfo = shanxiAttractionCoords[attractionName];
+                    const infoWindow = new BMap.InfoWindow(`
+                        <div style="padding: 10px; min-width: 200px;">
+                            <h4 style="color: #ffd700; margin: 0 0 8px 0;">${attractionName}</h4>
+                            <p style="margin: 4px 0;"><strong>类型：</strong>${attractionInfo.type}</p>
+                            <p style="margin: 4px 0;"><strong>所在城市：</strong>${attractionInfo.city}</p>
+                            <p style="margin: 4px 0;"><strong>最近车站：</strong>${attractionInfo.station}</p>
+                            <p style="margin: 8px 0 0 0; color: #666; font-size: 12px;">点击查看详细信息</p>
+                        </div>
+                    `);
+
+                    marker.addEventListener('click', function() {
+                        baiduMap.openInfoWindow(infoWindow, point);
+                    });
+                }
+            });
+
+            // 绘制路线
+            if (points.length > 1) {
+                const polyline = new BMap.Polyline(points, {
+                    strokeColor: "#ffd700",
+                    strokeWeight: 4,
+                    strokeOpacity: 0.8
+                });
+                baiduMap.addOverlay(polyline);
+                routePolylines.push(polyline);
+            }
+
+            // 调整视野
+            if (points.length > 0) {
+                baiduMap.setViewport(points);
+                } else {
+                 const shanxiCenter = new BMap.Point(112.5489, 37.8706);
+                 baiduMap.centerAndZoom(shanxiCenter, 7);
+            }
+        }
+
+        /**
+         * 切换地图展开/收缩状态
+         */
+        function toggleMap() {
+            const mapContainer = document.getElementById('mapContainer');
+            const toggleBtnIcon = document.querySelector('#mapToggleBtn i');
+            isMapExpanded = !isMapExpanded;
+
+            if (isMapExpanded) {
+                mapContainer.classList.add('map-expanded');
+                toggleBtnIcon.className = 'fas fa-compress';
+            } else {
+                mapContainer.classList.remove('map-expanded');
+                toggleBtnIcon.className = 'fas fa-expand';
+            }
+        }
+
+
+        // ==================== 字体大小控制 ====================
+
+        /**
+         * 设置自定义字体大小
+         * @param {number} size - 字体大小（像素值）
+         */
+        function setCustomFontSize(size) {
+            size = parseInt(size);
+            
+            // 限制范围
+            if (size < 12) size = 12;
+            if (size > 24) size = 24;
+            
+            // 更新输入框显示
+            const input = document.getElementById('fontSizeInput');
+            if (input) {
+                input.value = size;
+            }
+            
+            // 计算rem值（假设根字体大小为16px）
+            const remSize = size / 16;
+            
+            // 设置CSS变量
+            const root = document.documentElement;
+            root.style.setProperty('--chat-font-size', `${remSize}rem`);
+            
+            // 固定使用单倍行距
+            root.style.setProperty('--chat-line-height', '1.0');
+            
+            // 保存到本地存储
+            localStorage.setItem('chatFontSize', size.toString());
+        }
+
+        /**
+         * 增大字体
+         */
+        function increaseFontSize() {
+            const input = document.getElementById('fontSizeInput');
+            const currentSize = parseInt(input.value) || 12;
+            setCustomFontSize(currentSize + 1);
+        }
+
+        /**
+         * 减小字体
+         */
+        function decreaseFontSize() {
+            const input = document.getElementById('fontSizeInput');
+            const currentSize = parseInt(input.value) || 12;
+            setCustomFontSize(currentSize - 1);
+        }
+
+        /**
+         * 从本地存储加载字体大小设置
+         */
+        function loadFontSize() {
+            try {
+                const savedFontSize = localStorage.getItem('chatFontSize');
+                if (savedFontSize) {
+                    setCustomFontSize(parseInt(savedFontSize));
+                } else {
+                    // 设置默认字体大小12px
+                    setCustomFontSize(12);
+                }
+            } catch (error) {
+                console.warn('加载字体大小设置失败:', error);
+                // 设置默认字体大小
+                setCustomFontSize(12);
+            }
+        }
+
+        /**
+         * 切换消息的展开/折叠状态
+         * @param {HTMLElement} button - 点击的按钮元素
+         */
+        function toggleMessageExpand(button) {
+            const messageContent = button.parentElement;
+            const isCollapsed = messageContent.classList.contains('collapsed');
+            
+            if (isCollapsed) {
+                messageContent.classList.remove('collapsed');
+                button.textContent = '收起';
+            } else {
+                messageContent.classList.add('collapsed');
+                button.textContent = '展开';
+            }
+        }
+
+        // ==================== 辅助功能 ====================
+
+        /**
+         * 更新当前路线的侧边栏显示
+         */
+        function updateCurrentRouteDisplay() {
+            const contentDiv = document.getElementById('currentRouteContent');
+            if (!contentDiv) return;
+            const route = routes.find(r => r.id === currentRouteId);
+
+            if (!route || !route.attractions || route.attractions.length === 0) {
+                contentDiv.innerHTML = `<div class="route-placeholder"><i class="fas fa-route"></i><p>通过对话规划路线</p></div>`;
+                return;
+            }
+
+            contentDiv.innerHTML = `
+                <div class="route-summary">
+                    <h5><i class="fas fa-map-marker-alt"></i> 规划景点</h5>
+                    <div class="attractions-list">
+                        ${route.attractions.map(att => `<span class="attraction-tag">${att}</span>`).join('')}
+                </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 将简单的Markdown格式化为HTML
+         * @param {string} text - 文本
+         * @returns {string} - HTML字符串
+         */
+        function formatMarkdownMessage(text) {
+            if (!text) return '';
+            
+            // 简化的Markdown处理
+            let formatted = text
+                // 处理标题
+                .replace(/^### (.*$)/gim, '<h3 style="color: #d4af37; margin: 0.2rem 0;">$1</h3>')
+                .replace(/^## (.*$)/gim, '<h2 style="color: #d4af37; margin: 0.2rem 0;">$1</h2>')
+                .replace(/^# (.*$)/gim, '<h1 style="color: #d4af37; margin: 0.2rem 0;">$1</h1>')
+                // 处理粗体 - 使用深灰色
+                .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #1a1a1a; font-weight: 600; letter-spacing: 0.03em;">$1</strong>')
+                // 处理列表项 - 使用深灰色，减小间距
+                .replace(/^[•·]\s*(.*$)/gim, '<li style="margin: 0.05rem 0; color: #333333; line-height: 1.0; letter-spacing: 0.03em;">$1</li>')
+                .replace(/^-\s*(.*$)/gim, '<li style="margin: 0.05rem 0; color: #333333; line-height: 1.0; letter-spacing: 0.03em;">$1</li>')
+                // 处理换行 - 使用深灰色，减小段落间距
+                .replace(/\n\n/g, '</p><p style="color: #333333; margin: 0.2rem 0; letter-spacing: 0.03em;">')
+                .replace(/\n/g, '<br style="line-height: 0.8;">');
+            
+            // 包装段落 - 使用深灰色，单倍行距
+            if (!formatted.startsWith('<h') && !formatted.startsWith('<li')) {
+                formatted = '<p style="color: #333333; margin: 0.2rem 0; line-height: 1.0; letter-spacing: 0.03em;">' + formatted + '</p>';
+            }
+            
+            // 包装列表项 - 单倍行距，减小间距
+            if (formatted.includes('<li')) {
+                formatted = '<ul style="margin: 0.15rem 0; padding-left: 1.2rem; line-height: 1.0; letter-spacing: 0.03em;">' + formatted + '</ul>';
+            }
+            
+            return formatted;
+        }
+
+        /**
+         * 清除当前路线
+         */
+        function clearCurrentRoute() {
+            if (confirm('确定要清除当前路线的所有内容吗？')) {
+                const route = routes.find(r => r.id === currentRouteId);
+                if (route) {
+                    route.attractions = [];
+                    route.messages = [];
+                    route.updatedAt = new Date().toISOString();
+                    
+                    // 清空聊天窗口
+                    const messagesContainer = document.getElementById('chatMessages');
+                    messagesContainer.innerHTML = '';
+                    
+                    // 添加欢迎消息
+                    addWelcomeMessage();
+                    
+                    // 更新显示
+                    saveRoutes();
+                    updateCurrentRouteDisplay();
+                    
+                    // 清除地图标记
+                    if (baiduMap) {
+                        baiduMap.clearOverlays();
+                    }
+                }
+            }
+        }
+
+        /**
+         * 格式化日期为"xx天前"等格式
+         * @param {string} dateString - ISO日期字符串
+         * @returns {string} - 格式化后的日期
+         */
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffSeconds = Math.round((now - date) / 1000);
+
+            if (diffSeconds < 60) return '刚刚';
+            if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}分钟前`;
+            if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}小时前`;
+
+            return date.toLocaleDateString('zh-CN');
+        }
+
+    </script>
+</body>
+</html>

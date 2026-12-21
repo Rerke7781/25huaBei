@@ -1,0 +1,10 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <view class="welcome">
+    <text class="title">欢迎来到晋游智绘</text>
+    <text class="subtitle">山西文化深度游规划助手</text>
+  </view>
+  <view class="actions">
+    <button class="btn btn-primary" bindtap="goToPlanning">开始规划</button>
+  </view>
+</view>

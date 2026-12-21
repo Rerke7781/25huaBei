@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+httpx
+python-dotenv
+requests
+# Pin langchain 0.3.x: main.py uses AgentExecutor / create_tool_calling_agent (removed in langchain 1.x)
+langchain>=0.3.25,<0.4
+langchain-core>=0.3.25,<0.4
+langchain-openai>=0.2.14,<0.3

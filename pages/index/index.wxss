@@ -1,0 +1,23 @@
+/* pages/index/index.wxss */
+.welcome {
+  text-align: center;
+  padding: 100rpx 0;
+}
+
+.title {
+  display: block;
+  font-size: 48rpx;
+  color: #ffd700;
+  font-weight: 700;
+  margin-bottom: 20rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #b8b8b8;
+}
+
+.actions {
+  padding: 40rpx;
+}

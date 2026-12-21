@@ -1,0 +1,188 @@
+<!--pages/login/login.wxml-->
+<view class="login-container">
+  <!-- 登录面板 -->
+  <view class="login-panel">
+    <view class="login-content">
+      <!-- Logo和标题 -->
+      <view class="login-header">
+        <text class="brand-title">晋游智绘</text>
+        <text class="brand-subtitle">开启你的山西文化之旅</text>
+      </view>
+
+      <!-- 登录表单 -->
+      <form bindsubmit="handleLogin">
+        <view class="form-group">
+          <text class="form-label">邮箱地址</text>
+          <input 
+            class="form-input" 
+            type="text" 
+            name="email" 
+            placeholder="请输入您的邮箱地址"
+            value="{{email}}"
+            bindinput="onEmailInput"
+          />
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">登录密码</text>
+          <input 
+            class="form-input" 
+            type="password" 
+            name="password" 
+            placeholder="请输入您的密码"
+            value="{{password}}"
+            bindinput="onPasswordInput"
+            password="{{!showPassword}}"
+          />
+          <view class="password-toggle" bindtap="togglePassword">
+            <text class="password-icon">{{showPassword ? '👁️' : '👁️‍🗨️'}}</text>
+          </view>
+        </view>
+
+        <view class="form-options">
+          <label class="checkbox-wrapper">
+            <checkbox value="remember" checked="{{rememberMe}}" bindtap="onRememberChange"/>
+            <text>记住我</text>
+          </label>
+          <text class="forgot-password" bindtap="showForgotPassword">忘记密码？</text>
+        </view>
+
+        <button class="login-btn" formType="submit" loading="{{loading}}">
+          {{loading ? '登录中...' : '立即登录'}}
+        </button>
+      </form>
+
+      <!-- 分割线 -->
+      <view class="divider">
+        <text>或</text>
+      </view>
+
+      <!-- 其他登录方式 -->
+      <view class="other-login">
+        <text class="other-login-title">其他登录方式</text>
+        <view class="social-login-buttons">
+          <button class="social-btn wechat" bindtap="loginWithWechat">
+            <text class="social-icon">💬</text>
+            <text>微信</text>
+          </button>
+          <button class="social-btn qq" bindtap="loginWithQQ">
+            <text class="social-icon">🐧</text>
+            <text>QQ</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 注册链接 -->
+      <view class="register-link">
+        <text>还没有账号？</text>
+        <text class="register-link-btn" bindtap="showRegister">立即注册</text>
+      </view>
+
+      <!-- 跳过登录 -->
+      <view class="skip-login">
+        <button class="skip-btn" bindtap="skipLogin">
+          <text>🏠</text>
+          <text>跳过登录，进入首页</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 特色介绍面板 -->
+  <view class="feature-panel">
+    <view class="feature-content">
+      <text class="feature-title">为什么选择晋游智绘？</text>
+      
+      <view class="feature-list">
+        <view class="feature-item">
+          <view class="feature-icon">🏛️</view>
+          <view class="feature-text">
+            <text class="feature-name">文化深度游</text>
+            <text class="feature-desc">探索山西深厚的历史文化底蕴</text>
+          </view>
+        </view>
+
+        <view class="feature-item">
+          <view class="feature-icon">🎓</view>
+          <view class="feature-text">
+            <text class="feature-name">大学生专享</text>
+            <text class="feature-desc">专为大学生设计的文化游规划</text>
+          </view>
+        </view>
+
+        <view class="feature-item">
+          <view class="feature-icon">🤖</view>
+          <view class="feature-text">
+            <text class="feature-name">AI智能助手</text>
+            <text class="feature-desc">智能对话规划，个性化推荐</text>
+          </view>
+        </view>
+
+        <view class="feature-item">
+          <view class="feature-icon">⛰️</view>
+          <view class="feature-text">
+            <text class="feature-name">山西胜景</text>
+            <text class="feature-desc">发现三晋大地的壮美山川</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 注册弹窗 -->
+<view class="modal {{showRegisterModal ? 'show' : ''}}" bindtap="closeRegisterModal">
+  <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">用户注册</text>
+      <text class="close-btn" bindtap="closeRegisterModal">×</text>
+    </view>
+    <view class="modal-body">
+      <form bindsubmit="handleRegister">
+        <view class="form-group">
+          <text class="form-label">邮箱地址</text>
+          <input 
+            class="form-input" 
+            type="text" 
+            name="regEmail" 
+            placeholder="请输入邮箱地址"
+            value="{{regEmail}}"
+            bindinput="onRegEmailInput"
+          />
+        </view>
+        <view class="form-group">
+          <text class="form-label">设置密码</text>
+          <input 
+            class="form-input" 
+            type="password" 
+            name="regPassword" 
+            placeholder="请设置密码"
+            value="{{regPassword}}"
+            bindinput="onRegPasswordInput"
+            password="{{!showRegPassword}}"
+          />
+        </view>
+        <view class="form-group">
+          <text class="form-label">确认密码</text>
+          <input 
+            class="form-input" 
+            type="password" 
+            name="confirmPassword" 
+            placeholder="请再次输入密码"
+            value="{{confirmPassword}}"
+            bindinput="onConfirmPasswordInput"
+            password="{{!showConfirmPassword}}"
+          />
+        </view>
+        <button class="modal-register-btn" formType="submit" loading="{{registerLoading}}">
+          {{registerLoading ? '注册中...' : '立即注册'}}
+        </button>
+      </form>
+    </view>
+  </view>
+</view>
+
+<!-- 消息提示 -->
+<view class="toast {{toastShow ? 'show' : ''}}" wx:if="{{toastMessage}}">
+  <text>{{toastMessage}}</text>
+</view>

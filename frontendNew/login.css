@@ -1,0 +1,581 @@
+/* ==================== 基础样式重置 ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Noto Sans SC', 'Noto Serif SC', serif;
+    background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 100%);
+    color: #e8e8e8;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ==================== 登录容器 ==================== */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    position: relative;
+    background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 100%);
+}
+
+
+/* ==================== 左侧登录面板 ==================== */
+.login-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 100%);
+    position: relative;
+}
+
+.login-content {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* ==================== 登录头部 ==================== */
+.login-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.brand-title {
+    font-size: 2.5rem;
+    color: #ffd700;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.brand-subtitle {
+    font-size: 1.1rem;
+    color: #b8b8b8;
+    font-weight: 400;
+}
+
+/* ==================== 登录表单 ==================== */
+.login-form {
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    color: #ffd700;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 1rem;
+    background: rgba(26, 15, 10, 0.8);
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    border-radius: 8px;
+    color: #e8e8e8;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #ffd700;
+    background: rgba(26, 15, 10, 0.9);
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+}
+
+.form-group input::placeholder {
+    color: #888;
+}
+
+/* ==================== 表单选项 ==================== */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    color: #b8b8b8;
+    font-size: 0.9rem;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #ffd700;
+}
+
+.forgot-password {
+    color: #ffd700;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.forgot-password:hover {
+    color: #ffed4e;
+    text-decoration: underline;
+}
+
+/* ==================== 登录按钮 ==================== */
+.login-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    border: none;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.login-btn:hover {
+    background: linear-gradient(135deg, #ffed4e, #ffd700);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+/* ==================== 分割线 ==================== */
+.divider {
+    text-align: center;
+    margin: 2rem 0;
+    position: relative;
+}
+
+.divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+}
+
+.divider span {
+    background: linear-gradient(135deg, #1a0f0a 0%, #2c1810 100%);
+    color: #b8b8b8;
+    padding: 0 1rem;
+    font-size: 0.9rem;
+}
+
+/* ==================== 其他登录方式 ==================== */
+.other-login {
+    margin-bottom: 2rem;
+}
+
+.other-login-title {
+    text-align: center;
+    color: #b8b8b8;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.social-login-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.social-btn {
+    flex: 1;
+    background: rgba(26, 15, 10, 0.8);
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    color: #e8e8e8;
+    padding: 0.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.social-btn:hover {
+    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.social-btn.google:hover {
+    border-color: #4285f4;
+    color: #4285f4;
+}
+
+.social-btn.wechat:hover {
+    border-color: #07c160;
+    color: #07c160;
+}
+
+.social-btn.qq:hover {
+    border-color: #12b7f5;
+    color: #12b7f5;
+}
+
+/* ==================== 注册链接 ==================== */
+.register-link {
+    text-align: center;
+}
+
+.register-link p {
+    color: #b8b8b8;
+    font-size: 0.9rem;
+}
+
+.register-link a {
+    color: #ffd700;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.register-link a:hover {
+    color: #ffed4e;
+    text-decoration: underline;
+}
+
+.register-link-btn {
+    color: #ffd700;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    transition: color 0.3s ease;
+}
+
+.register-link-btn:hover {
+    color: #ffed4e;
+}
+
+/* ==================== 右侧特色面板 ==================== */
+.feature-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="clouds" patternUnits="userSpaceOnUse" width="100" height="100"><circle cx="20" cy="20" r="15" fill="rgba(255,255,255,0.05)"/><circle cx="80" cy="30" r="20" fill="rgba(255,255,255,0.03)"/><circle cx="50" cy="70" r="18" fill="rgba(255,255,255,0.04)"/></pattern></defs><rect width="100" height="100" fill="url(%23clouds)"/></svg>');
+    opacity: 0.3;
+}
+
+.feature-content {
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-title {
+    font-size: 2.2rem;
+    color: #ffd700;
+    font-weight: 700;
+    margin-bottom: 3rem;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.feature-item {
+    background: rgba(44, 24, 16, 0.8);
+    border-radius: 15px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 2px solid rgba(255, 215, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    border-color: rgba(255, 215, 0, 0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.feature-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.feature-icon i {
+    font-size: 1.5rem;
+    color: #1a0f0a;
+}
+
+.feature-text h3 {
+    color: #ffd700;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.feature-text p {
+    color: #b8b8b8;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* 装饰图标样式已移除，图标现在使用统一的 feature-icon 样式 */
+
+/* ==================== 跳过登录 ==================== */
+.skip-login {
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 215, 0, 0.1);
+}
+
+.skip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ffd700;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.8rem 1.5rem;
+    border: 2px solid rgba(255, 215, 0, 0.5);
+    border-radius: 25px;
+    background: rgba(26, 15, 10, 0.6);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.skip-btn:hover {
+    color: #ffed4e;
+    border-color: #ffd700;
+    background: rgba(26, 15, 10, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+.skip-btn i {
+    font-size: 0.8rem;
+}
+
+/* ==================== 模态框样式 ==================== */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    border: 2px solid rgba(255, 215, 0, 0.2);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    color: #ffd700;
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #b8b8b8;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.close-btn:hover {
+    color: #ffd700;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-body .form-group {
+    margin-bottom: 1rem;
+}
+
+.modal-body input {
+    width: 100%;
+    padding: 0.8rem;
+    background: rgba(26, 15, 10, 0.8);
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    border-radius: 8px;
+    color: #e8e8e8;
+    font-size: 0.95rem;
+}
+
+.modal-body input:focus {
+    outline: none;
+    border-color: #ffd700;
+    background: rgba(26, 15, 10, 0.9);
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+}
+
+.modal-body input::placeholder {
+    color: #888;
+}
+
+.modal-body label {
+    color: #ffd700;
+}
+
+.modal-login-btn,
+.modal-register-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #1a0f0a;
+    border: none;
+    padding: 0.8rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-login-btn:hover,
+.modal-register-btn:hover {
+    background: linear-gradient(135deg, #ffed4e, #ffd700);
+    transform: translateY(-2px);
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 768px) {
+    .login-container {
+        flex-direction: column;
+    }
+    
+    .login-panel {
+        flex: none;
+        min-height: 60vh;
+    }
+    
+    .feature-panel {
+        flex: none;
+        min-height: 40vh;
+    }
+    
+    .feature-title {
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+    }
+    
+    .feature-list {
+        gap: 1rem;
+    }
+    
+    .feature-item {
+        padding: 1rem;
+    }
+    
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .feature-icon i {
+        font-size: 1.2rem;
+    }
+    
+    .social-login-buttons {
+        flex-direction: column;
+    }
+    
+}
+
+@media (max-width: 480px) {
+    .login-panel,
+    .feature-panel {
+        padding: 1rem;
+    }
+    
+    .brand-title {
+        font-size: 2rem;
+    }
+    
+    .feature-title {
+        font-size: 1.5rem;
+    }
+    
+    .feature-item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .feature-icon {
+        margin-bottom: 0.5rem;
+    }
+    
+    .skip-btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.8rem;
+    }
+}

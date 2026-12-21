@@ -1,0 +1,44 @@
+[
+  {
+    "name": "get_station_codes",
+    "description": "将城市中文名转换为12306铁路系统所需的车站电报码。在查询火车票之前，必须先调用此工具获取正确的车站代码。输入参数应为一个JSON对象，包含一个'citys'键，其值为用'|'分隔的城市名称字符串，例如：'{\"citys\": \"北京|太原\"}'。",
+    "type": "streamableHttp",
+    "baseUrl": "http://localhost:4123/mcp",
+    "method": "POST",
+    "mcp_sub_tool": "get-station-code-of-citys",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "citys": {"type": "string", "description": "用'|'分隔的城市名称列表"}
+      },
+      "required": ["citys"]
+    }
+  },
+  {
+    "name": "get_tickets",
+    "description": "使用车站电报码查询具体的火车票信息。在调用此工具前，必须确保已经通过 get_station_codes 工具获取了出发地和目的地的车站电报码。输入参数应为一个JSON对象，包含'fromStation', 'toStation', 'date'三个键。",
+    "type": "streamableHttp",
+    "baseUrl": "http://localhost:4123/mcp",
+    "method": "POST",
+    "mcp_sub_tool": "get-tickets",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "fromStation": {"type": "string", "description": "出发站的电报码 (例如: 'TYV')"},
+        "toStation": {"type": "string", "description": "到达站的电报码 (例如: 'BJP')"},
+        "date": {"type": "string", "description": "出发日期，格式为YYYY-MM-DD"}
+      },
+      "required": ["fromStation", "toStation", "date"]
+    }
+  },
+  {
+    "name": "sequential_thinking",
+    "description": "一个用于逐步思考和解决复杂问题的工具。当你需要将一个大问题拆解成多个小步骤来解决时，调用此工具。",
+    "type": "command",
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-sequential-thinking"
+    ]
+  }
+]
