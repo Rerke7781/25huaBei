@@ -435,7 +435,7 @@
             display: block;
             margin: 0.1rem 0;
             content: "";
-            line-height: 1.5;
+            line-height: 0.8;
         }
         
         /* 加深strong标签颜色 */
@@ -1216,10 +1216,210 @@
                         <i class="fas fa-graduation-cap"></i>
                     </div>
                     <div class="message-content">
-                        <p>你好，我是晋游小助手。想去山西哪里走走？
+                        <p>你好！我是晋游小助手，专门为大学生提供山西文化深度游规划服务！🎓</p>
+                        <p>我可以帮你：</p>
+                        <ul>
+                            <li>💰 制定预算方案</li>
+                            <li>🚂 规划文化路线</li>
+                            <li>🏨 推荐住宿选择</li>
+                            <li>🏛️ 推荐山西文化景点</li>
+                            <li>🚄 查询火车票信息</li>
+                        </ul>
+                        <p>请告诉我你的需求，我会为你量身定制山西文化之旅！你也可以直接问我"查询北京到太原的火车票"这样的问题。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="quick-questions">
+                    <button class="quick-question-btn" onclick="askQuickQuestion('budget')">
+                        <i class="fas fa-calculator"></i>
+                        预算规划
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('route')">
+                        <i class="fas fa-route"></i>
+                        路线规划
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('accommodation')">
+                        <i class="fas fa-bed"></i>
+                        住宿推荐
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('attractions')">
+                        <i class="fas fa-map-marker-alt"></i>
+                        景点推荐
+                    </button>
+                    <button class="quick-question-btn" onclick="askQuickQuestion('train')">
+                        <i class="fas fa-train"></i>
+                        火车票查询
+                    </button>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="chatInput" disabled placeholder="输入你的问题或需求..." maxlength="200">
+                    <button class="send-btn" id="sendButton" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
 
-试试问我“大同有哪些景点”或“晋祠有哪些看点”。
-本地资料可随时检索。连接模型后，还能按出发地、日期和预算规划行程。`;
+        <!-- 旅游路线记录侧边栏 -->
+        <div class="conversation-sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-route"></i> 文化路线</h3>
+                <button class="new-route-btn" onclick="createNewRoute()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <!-- 当前路线展示 -->
+            <div class="current-route-display" id="currentRouteDisplay">
+                <div class="current-route-header">
+                    <h4><i class="fas fa-map-marked-alt"></i> 当前规划路线</h4>
+                    <button class="route-action-btn" onclick="clearCurrentRoute()" title="清除路线">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                <div class="current-route-content" id="currentRouteContent">
+                    <div class="route-placeholder">
+                        <i class="fas fa-route"></i>
+                        <p>开始对话规划你的山西文化之旅</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 百度地图展示 -->
+            <div class="map-display" id="mapDisplay">
+                <div class="map-header">
+                    <h4><i class="fas fa-map"></i> 路线地图</h4>
+                    <button class="map-toggle-btn" id="mapToggleBtn" onclick="toggleMap()">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                <div class="map-container" id="mapContainer">
+                    <div id="baiduMap" style="width: 100%; height: 200px;"></div>
+                    <div class="map-placeholder" id="mapPlaceholder">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <p>规划景点后将在地图上显示位置</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="route-list" id="routeList">
+                <!-- 路线列表将由JS动态生成 -->
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="storage-info">
+                    <i class="fas fa-database"></i>
+                    <span>本地存储</span>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <h2 class="results-title">规划结果</h2>
+            <div id="resultsContent"></div>
+        </div>
+    </main>
+
+    <script>
+        // ==================== 全局状态变量 ====================
+        let conversationHistory = [];
+        let currentRouteId = null;
+        let routes = [];
+        let baiduMap = null;
+        let mapMarkers = [];
+        let routePolylines = [];
+        let isMapExpanded = false;
+        
+        // 简单的响应缓存
+
+
+        /** 对话与 /api/config 的后端根地址：正常从地址栏推断；若用 file:// 双击打开 html，则固定连本机 8520 */
+        function getApiOrigin() {
+            const p = window.location.protocol;
+            if (p === 'http:' || p === 'https:') {
+                return window.location.origin;
+            }
+            return 'http://127.0.0.1:8520';
+        }
+
+        // 字体大小设置
+        let currentFontSize = 'medium';
+
+        // ==================== 初始化与事件绑定 ====================
+
+        // 全局错误处理
+        window.addEventListener('error', function(event) {
+            console.error('全局JavaScript错误:', event.error);
+            updateDebugInfo('⚠️ JavaScript错误: ' + event.error.message, 'error');
+        });
+
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('未处理的Promise拒绝:', event.reason);
+            updateDebugInfo('⚠️ Promise错误: ' + event.reason, 'error');
+        });
+
+        // DOM加载完成后执行初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 DOMContentLoaded 事件触发');
+            init();
+        });
+
+        /**
+         * 统一的初始化函数
+         */
+        function init() {
+            try {
+                updateDebugInfo('✅ DOM加载完成，JS开始运行', 'success');
+
+                // 核心功能初始化
+                setupEventListeners();
+                loadRoutes();
+                loadFontSize();
+                
+                // 添加欢迎消息
+                addWelcomeMessage();
+                
+                // 地图功能异步加载，不阻塞主要功能
+                setTimeout(() => {
+                    loadBaiduMapAPI().catch(error => {
+                        console.warn('地图加载失败，但不影响其他功能:', error);
+                    });
+                }, 1000);
+
+                // 3秒后隐藏调试信息
+                setTimeout(() => {
+                    const debugInfo = document.getElementById('debug-info');
+                    if (debugInfo) debugInfo.style.display = 'none';
+                }, 3000);
+
+                console.log('✅ 初始化完成');
+            } catch (error) {
+                console.error('❌ 初始化失败:', error);
+                updateDebugInfo('❌ 初始化失败: ' + error.message, 'error');
+            }
+        }
+        
+        /**
+         * 添加欢迎消息
+         */
+        function addWelcomeMessage() {
+            const messagesContainer = document.getElementById('chatMessages');
+            if (messagesContainer && messagesContainer.children.length === 0) {
+                const welcomeMessage = `你好！我是晋游小助手，专门为大学生提供山西文化深度游规划服务！🎓
+
+我可以帮你：
+• 💰 制定预算方案
+• 🚂 规划文化路线  
+• 🏨 推荐住宿选择
+• 🏛️ 推荐山西文化景点
+• 🚄 查询火车票信息
+
+请告诉我你的需求，我会为你量身定制山西文化之旅！你也可以直接问我"查询北京到太原的火车票"这样的问题。`;
                 
                 addBotMessage(welcomeMessage);
             }
