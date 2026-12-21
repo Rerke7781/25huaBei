@@ -24,8 +24,14 @@
 
 ## 新版网页
 
-首页 /、非遗馆 /heritage、主题路线 /routes、随身讲解 /guide、规划 /planner 和工作台 /dashboard 由 static 目录提供。原 /student-planning、/travel-guides 分别打开规划与主题路线。原 /login 和 /chat 接口保留。使用同一个 main.py 和 8520 端口，无需另启服务。已有环境升级时运行 python -m pip install -r requirements.txt。
+首页 /、非遗馆 /heritage、主题路线 /routes、随身讲解 /guide和对话规划 /planner 由 static 目录提供。原 /student-planning、/travel-guides 分别打开规划与主题路线。原 /login 和 /chat 接口保留。使用同一个 main.py 和 8520 端口，无需另启服务。已有环境升级时运行 python -m pip install -r requirements.txt。
 
 heritage_api.py 负责非遗业务，regional_data.py 保存文旅候选，platform_services.py 处理模型和支付。新版 /api/chat 结合非遗档案与原知识库。模型不可用时使用本地讲解或直接匹配的资料。新版 /api/plan 不查询实时火车票。
 
-预约与工作台记录保存在 data/heritage.db，启动时自动建表。工作台目前没有登录鉴权，仅限本机演示，请使用模拟联系人。体验、价格、民宿和传承人信息需要核验。未配置支付宝时不支持真实付款。
+预约记录保存在 data/heritage.db，启动时自动建表。本机演示请使用模拟联系人。体验、价格、民宿和传承人信息需要核验。未配置支付宝时不支持真实付款。
+
+## 晋小遗对话定制
+
+首页输入想法，或在随身讲解中说“帮我规划平遥两日，去双林寺和古城”。进入 /planner 后可以继续说“去掉双林寺，想做漆器”“改成一天”或“预算改为 800 元”。也可以修改预算后直接发送。点击重新规划清空本轮偏好，刷新页面也会重置。
+
+POST /api/plan/conversation 接收 message、budget 和上一轮 preferences。模型可用时辅助提取需求，离线按内置地点、别名和关键词匹配。按区域、天数与节奏排程，优先保留点名的项目，已知项目费用超支时提示。价格为参考，未计交通及未核实项目。原 /api/plan 保留兼容。

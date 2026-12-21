@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, AsyncMock
 
 from fastapi.testclient import TestClient
 
@@ -14,12 +14,40 @@ class PortalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(
             heritage_api, "DB_PATH", Path(folder) / "test.db"
         ), TestClient(app) as client:
-            for path in ["/", "/student-planning", "/travel-guides", "/dashboard"]:
+            for path in ["/", "/student-planning", "/travel-guides", "/planner"]:
                 self.assertIn("/static/app.js", client.get(path).text)
             booking = client.post("/api/bookings", json={
                 "item_type": "非遗体验", "item_name": "剪纸测试", "contact": "测试联系人",
                 "visit_date": "2030-10-01", "people": 1, "note": "临时测试"
             })
             self.assertEqual(booking.status_code, 201, booking.text)
-            rows = client.get("/api/dashboard").json()["bookings"]
+            self.assertEqual(client.get("/dashboard").status_code, 404)
+            self.assertEqual(client.get("/api/dashboard").status_code, 404)
+            with heritage_api.db() as conn:
+                rows = conn.execute("SELECT item_name FROM bookings").fetchall()
             self.assertTrue(any(row["item_name"] == "剪纸测试" for row in rows))
+
+    @patch("itinerary.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
+    def test_follow_up(self, _):
+        with TestClient(app) as client:
+            def ask(message, prior=None):
+                prior = prior or {}
+                response = client.post("/api/plan/conversation", json={
+                    "message": message, "budget": prior.get("budget", 1200),
+                    "preferences": prior.get("preferences", {})
+                })
+                self.assertEqual(response.status_code, 200)
+                return response.json()
+
+            start = ask("慢一点，玩两天")
+            self.assertNotIn("plan", start)
+            first = ask("去平遥古城、双林寺，体验漆器", start)
+            self.assertEqual(len(first["plan"]["days"]), 2)
+            second = ask("去掉双林寺，预算降到800元", first)
+            last = ask("改成一天", second)
+            self.assertEqual(last["plan"]["budget"]["total"], 800)
+            self.assertEqual(len(last["plan"]["days"]), 1)
+            names = [x["name"] for x in last["plan"]["days"][0]["items"]]
+            self.assertEqual(names, ["平遥古城", "平遥推光漆器髹饰技艺"])
+            other = ask("改去大同，想看云冈石窟", last)
+            self.assertTrue(all(x["city"] == "大同" for x in other["plan"]["days"][0]["items"]))

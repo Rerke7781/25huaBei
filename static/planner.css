@@ -1,0 +1,29 @@
+#quick-form{grid-template-columns:minmax(0,1fr) 165px auto}
+#quick-form input{display:block;width:100%;margin-top:8px;background:transparent;border:none;color:var(--ink);font:inherit}
+#planner-form{padding:32px 24px;min-width:0}
+.trip-heading{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.trip-heading strong{font:600 21px serif}
+#reset-trip,#chat-trip,#trip-examples button{font:inherit;color:#85392e;background:transparent;border:0;cursor:pointer}
+#reset-trip{margin-left:auto;font-size:13px}
+#trip-log{max-height:300px;overflow:auto;scrollbar-width:thin;padding:8px 0}
+#trip-log p{width:fit-content;max-width:94%;margin:12px 0;padding:13px 15px;border-radius:4px 16px 16px;background:#f4ede2;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+#trip-log p.mine{background:#80342c;color:white;margin-left:auto;border-radius:16px 4px 16px 16px}
+#trip-examples button{display:block;border:1px solid #dbc8ac;padding:8px 12px;font-size:12px;border-radius:18px;margin:6px 0;text-align:left}
+#trip-examples button:hover,#chat-trip:hover{background:#f8edda}
+#planner-form label{margin:18px 0 12px;font-size:13px}
+#planner-form input,#planner-form textarea{font:inherit;font-size:15px;color:var(--ink);border:1px solid #ded2bd;background:#fff;border-radius:6px;width:100%;padding:12px;resize:vertical;line-height:1.6}
+#planner-form :is(input,textarea):focus{outline:2px solid #b08459}
+#planner-form .wide{margin-top:10px}
+#planner-form button:disabled{opacity:.55}
+#chat-trip{padding:10px;font-size:13px;border-top:1px solid var(--line)}
+#planner-result{min-width:0}
+@media(max-width:760px){
+ #quick-form{grid-template-columns:1fr 1fr}
+ #quick-form label:first-child{grid-column:1/-1;border:0}
+ #quick-form button{grid-column:auto;padding:10px;font-size:13px}
+ #planner-form{padding:18px}
+ #trip-log{max-height:210px}
+ #planner .planner-intro{min-height:0;padding:30px 24px}
+ #planner .planner-intro h1{font-size:30px}
+}
+

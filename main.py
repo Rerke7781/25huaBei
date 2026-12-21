@@ -128,7 +128,6 @@ def create_agent_with_current_date():
 @app.get("/routes")
 @app.get("/planner")
 @app.get("/guide")
-@app.get("/dashboard")
 async def portal():
     return FileResponse(heritage_api.STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 

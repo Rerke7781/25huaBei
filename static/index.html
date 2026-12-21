@@ -8,10 +8,11 @@
   <link rel="preconnect" href="https://api.map.baidu.com">
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="stylesheet" href="/static/map.css">
-  <link rel="stylesheet" href="/static/admin.css">
+  <link rel="stylesheet" href="/static/services.css">
   <link rel="stylesheet" href="/static/trip.css">
   <link rel="stylesheet" href="/static/polish.css">
   <link rel="stylesheet" href="/static/booking.css">
+  <link rel="stylesheet" href="/static/planner.css">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +22,7 @@
       <button class="nav-link" data-view="heritage">探非遗</button>
       <button class="nav-link" data-view="routes">主题路线</button>
       <button class="nav-link" data-view="guide">随身讲解</button>
-      <button class="nav-link" data-view="dashboard">传承人工作台</button>
+      <button class="nav-link" data-view="planner">AI 定制路线</button>
     </nav>
     <button class="btn primary compact" data-view="planner">定制我的路线 <span>↗</span></button>
     <button class="menu-btn" aria-label="打开菜单">☰</button>
@@ -45,11 +46,9 @@
       <section class="quick-plan section-wrap">
         <div class="section-title"><div><span class="eyebrow">从一个念头开始</span><h2>你的山西，不必千篇一律</h2></div><p>告诉我四件事，30 秒得到一份有文化脉络的路线。</p></div>
         <form id="quick-form" class="plan-strip">
-          <label><span>想去哪里</span><select name="city"><option>山西</option><option>晋中</option><option>太原</option><option>运城</option><option>忻州</option><option>吕梁</option></select></label>
-          <label><span>旅行时间</span><select name="days"><option value="1">1天</option><option value="2" selected>2天1晚</option><option value="3">3天2晚</option><option value="5">5天4晚</option></select></label>
-          <label><span>人均预算</span><select name="budget"><option value="600">¥600以内</option><option value="1200" selected>¥600–1200</option><option value="2200">¥1200–2200</option><option value="4000">¥2200以上</option></select></label>
-          <label><span>偏爱什么</span><select name="interest"><option>传统技艺</option><option>地方美食</option><option>传统音乐</option><option>古建与民俗</option></select></label>
-          <button class="btn primary" type="submit">生成文化路线 <span>→</span></button>
+          <label><span>想怎么游山西？</span><input name="request" maxlength="500" placeholder="比如，平遥两天，想做漆器、逛双林寺"></label>
+          <label><span>人均预算（元）</span><input type="number" name="budget" value="1200" min="100" max="50000" required></label>
+          <button class="btn primary" type="submit">和晋小遗定制 <span>→</span></button>
         </form>
       </section>
 
@@ -90,19 +89,17 @@
     </section>
 
     <section id="planner" class="view planner-view">
-      <div class="planner-intro"><div><span class="eyebrow light">AI 文化行程实验室</span><h1>把你的期待，<br>变成一条可走的路线</h1><p>晋小遗会兼顾文化密度、移动距离、预算与休息节奏。</p></div></div>
+      <div class="planner-intro"><div><span class="eyebrow light">AI 定制路线</span><h1>和晋小遗一起，<br>安排你的山西之旅</h1><p>从一个想去的地方开始，随时调整路线和预算。</p></div></div>
       <div class="planner-shell">
         <form id="planner-form" class="planner-form">
-          <div class="step-label"><b>01</b><span>基础行程</span></div>
-          <div class="field-row"><label>目的地<select name="city"><option>山西</option><option>晋中</option><option>太原</option><option>运城</option><option>忻州</option><option>吕梁</option></select></label><label>天数<input type="number" name="days" value="2" min="1" max="7"></label></div>
-          <div class="field-row"><label>人均预算<input type="number" name="budget" value="1200" min="100" step="100"></label><label>同行方式<select name="travelers"><option>朋友</option><option>亲子家庭</option><option>一个人</option><option>长辈同行</option><option>研学团队</option></select></label></div>
-          <div class="step-label"><b>02</b><span>文化偏好（可多选）</span></div>
-          <div class="choice-grid" id="interest-choices"><button type="button" class="selected">传统技艺</button><button type="button" class="selected">地方美食</button><button type="button">传统音乐</button><button type="button">古建民俗</button><button type="button">研学手作</button><button type="button">夜游演出</button></div>
-          <div class="step-label"><b>03</b><span>旅行节奏</span></div>
-          <div class="pace-control"><input type="range" name="pace" min="0" max="2" value="1"><div><span>舒缓</span><span>适中</span><span>充实</span></div></div>
-          <button class="btn primary wide" type="submit">请晋小遗生成完整方案 <span>✦</span></button><p class="form-note">路线由 AI 辅助生成，实际出行前请核验开放时间与价格。</p>
+          <div class="trip-heading"><span class="avatar">晋</span><strong>晋小遗</strong><button type="button" id="reset-trip">重新规划</button></div>
+          <div id="trip-log" role="log" aria-live="polite"><p>想去哪里，待几天？告诉我必去的景点、想体验的手艺，或者同行人的需要。</p></div>
+          <div id="trip-examples"><button type="button">平遥两日，想做漆器、逛双林寺</button><button type="button">大同看云冈石窟，想吃刀削面</button></div>
+          <label>人均预算（元）<input type="number" name="budget" min="100" max="50000" value="1200" required></label>
+          <textarea name="request" rows="3" maxlength="500" aria-label="告诉晋小遗你的路线需求" placeholder="输入想法或修改要求，回车发送"></textarea>
+          <button class="btn primary wide" type="submit">发送给晋小遗 ↗</button>
         </form>
-        <div class="planner-result" id="planner-result"><div class="empty-plan"><div class="seal">晋<br>游</div><h2>你的文化路线将在这里展开</h2><p>完成左侧偏好，路线会包含每日时间轴、预算拆分、文化讲解、必吃风物与预约入口。</p></div></div>
+        <div class="planner-result" id="planner-result"><div class="empty-plan"><div class="seal">晋<br>游</div><h2>你的文化路线将在这里展开</h2><p>发送出行想法，查看每日安排、地图和预算。</p></div></div>
       </div>
     </section>
 
@@ -113,26 +110,16 @@
       </div>
     </section>
 
-    <section id="dashboard" class="view page-view dashboard section-wrap">
-      <div class="dashboard-head"><div><span class="eyebrow">传承人数字工作台</span><h1>内容、场次与订单，都能真正管理</h1></div><button class="btn primary" data-admin-form="content">＋ 新建文化档案</button></div>
-      <div id="stat-grid" class="stat-grid"></div>
-      <div class="admin-tabs"><button class="active" data-admin-tab="orders">订单管理</button><button data-admin-tab="sessions">体验场次</button><button data-admin-tab="content">文化档案</button><button data-admin-tab="tasks">共创任务</button></div>
-      <div class="admin-pane active" data-admin-pane="orders"><article class="panel"><div class="panel-head"><h2>预约与支付订单</h2><span>可更新服务状态</span></div><div id="booking-table"></div></article></div>
-      <div class="admin-pane" data-admin-pane="sessions"><article class="panel"><div class="panel-head"><h2>体验场次</h2><button class="text-link" data-admin-form="session">＋ 新建场次</button></div><div id="session-table"></div></article></div>
-      <div class="admin-pane" data-admin-pane="content"><article class="panel"><div class="panel-head"><h2>非遗文化档案</h2><button class="text-link" data-admin-form="content">＋ 新建档案</button></div><div id="content-table"></div></article></div>
-      <div class="admin-pane" data-admin-pane="tasks"><article class="panel"><div class="panel-head"><h2>共创任务</h2><button class="text-link" data-admin-form="task">＋ 添加任务</button></div><div id="task-list" class="task-list"></div></article></div>
-    </section>
   </main>
 
-  <footer><div class="footer-brand"><span class="brand-mark">晋</span><div><b>晋遗智旅</b><p>让非遗被看见、被理解、被持续选择。</p></div></div><div><b>文化探索</b><button data-view="heritage">非遗数字馆</button><button data-view="routes">主题路线</button></div><div><b>平台服务</b><button data-view="planner">AI 行程规划</button><button data-view="dashboard">传承人工作台</button></div><div class="footer-note"><b>项目说明</b><p>本平台为创新创业竞赛演示原型。内容、价格与数据须在正式上线前完成合作方核验。</p></div></footer>
+  <footer><div class="footer-brand"><span class="brand-mark">晋</span><div><b>晋遗智旅</b><p>让非遗被看见、被理解、被持续选择。</p></div></div><div><b>文化探索</b><button data-view="heritage">非遗数字馆</button><button data-view="routes">主题路线</button></div><div><b>平台服务</b><button data-view="planner">AI 行程规划</button></div><div class="footer-note"><b>项目说明</b><p>本平台为创新创业竞赛演示原型。内容、价格与数据须在正式上线前完成合作方核验。</p></div></footer>
 
   <nav class="mobile-nav"><button data-view="home">⌂<span>首页</span></button><button data-view="heritage">◇<span>探非遗</span></button><button class="mobile-ai" data-view="planner">✦</button><button data-view="routes">⌁<span>路线</span></button><button data-open-chat>◉<span>讲解</span></button></nav>
 
   <div class="drawer" id="detail-drawer" aria-hidden="true"><div class="drawer-backdrop" data-close></div><article class="drawer-panel"><button class="close" data-close>×</button><div id="detail-content"></div></article></div>
-  <div class="chat" id="chat-panel" aria-hidden="true"><div class="chat-head"><div><span class="avatar">晋</span><span><b>晋小遗</b><small id="ai-state">正在检查 AI 状态…</small></span></div><div class="chat-tools"><button id="voice-toggle" title="开启或关闭语音">🔊</button><button data-close-chat>×</button></div></div><div id="chat-messages" class="chat-messages"><div class="message bot">你好，我是晋小遗。你可以问我非遗故事、参访礼仪，也可以让我帮你调整旅行路线。<button class="speak-one" title="朗读这段内容">▶</button></div></div><form id="chat-form"><input name="message" autocomplete="off" placeholder="问问这门手艺背后的故事…"><button>↑</button></form></div>
+  <div class="chat" id="chat-panel" aria-hidden="true"><div class="chat-head"><div><span class="avatar">晋</span><span><b>晋小遗</b><small id="ai-state">正在检查 AI 状态…</small></span></div><div class="chat-tools"><button id="voice-toggle" title="开启或关闭语音">🔊</button><button data-close-chat>×</button></div></div><div id="chat-messages" class="chat-messages"><div class="message bot">你好，我是晋小遗。你可以问我非遗故事、参访礼仪，也可以让我帮你调整旅行路线。<button class="speak-one" title="朗读这段内容">▶</button></div></div><button id="chat-trip" type="button">和晋小遗定制路线 →</button><form id="chat-form"><input name="message" autocomplete="off" placeholder="问非遗故事，或说“帮我规划平遥两日游”…"><button>↑</button></form></div>
   <div class="modal" id="booking-modal" aria-hidden="true"><div class="modal-backdrop" data-close-booking></div><form id="booking-form" class="booking-card"><button class="close" type="button" data-close-booking>×</button><span class="eyebrow">预约并支付</span><h2 id="booking-title">预约非遗体验</h2><input type="hidden" name="item_name"><div class="field-row"><label>体验类型<select name="item_type"><option>非遗体验</option><option>演出</option><option>餐饮</option><option>酒店</option><option>交通</option></select></label><label>体验日期<input type="date" name="visit_date" required></label></div><div class="field-row"><label>联系称呼/手机<input name="contact" required placeholder="用于订单确认"></label><label>人数<input type="number" name="people" value="1" min="1" max="50"></label></div><label>应付金额（元）<input type="number" name="amount" min="0" step="0.01" value="0" readonly></label><label>备注<textarea name="note" placeholder="例如：亲子同行、希望安排无障碍动线"></textarea></label><button class="btn primary wide">创建订单并支付宝扫码支付</button><p class="form-note">真实付款仅在配置支付宝当面付后启用；请先用沙箱账号测试。</p></form></div>
   <div class="modal" id="payment-modal" aria-hidden="true"><div class="modal-backdrop" data-close-payment></div><article class="booking-card payment-card"><button class="close" type="button" data-close-payment>×</button><span class="eyebrow">支付宝扫码支付</span><h2>请使用支付宝扫一扫</h2><div id="payment-content"></div></article></div>
-  <div class="modal" id="admin-modal" aria-hidden="true"><div class="modal-backdrop" data-close-admin></div><form id="admin-form" class="booking-card"><button class="close" type="button" data-close-admin>×</button><span class="eyebrow">传承人工作台</span><h2 id="admin-form-title">新建</h2><div id="admin-form-fields"></div><button class="btn primary wide">保存</button></form></div>
   <div id="toast" class="toast"></div>
   <script src="/static/app.js" defer></script>
 </body>

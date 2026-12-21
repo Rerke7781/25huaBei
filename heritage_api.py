@@ -16,6 +16,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from platform_services import ai_status, alipay_precreate, alipay_query, alipay_status, alipay_verify_notification, deepseek, local_cultural_answer
 from regional_data import PLACES
+from itinerary import Conversation, customize
 from rag_store import search
 
 ROOT = Path(__file__).resolve().parent
@@ -67,26 +68,6 @@ class BookingRequest(BaseModel):
 class PaymentRequest(BaseModel):
     booking_id: int
 
-class StatusUpdate(BaseModel):
-    status: str = Field(min_length=1, max_length=30)
-
-class SessionRequest(BaseModel):
-    title: str = Field(min_length=2, max_length=80)
-    session_date: date
-    capacity: int = Field(10, ge=1, le=500)
-    price: float = Field(0, ge=0, le=50000)
-    status: str = "开放预约"
-
-class TaskRequest(BaseModel):
-    title: str = Field(min_length=2, max_length=120)
-    due_date: date | None = None
-
-class ContentRequest(BaseModel):
-    name: str = Field(min_length=2, max_length=80)
-    category: str = Field(min_length=2, max_length=30)
-    summary: str = Field(min_length=10, max_length=500)
-    status: str = "草稿"
-
 @contextmanager
 def db() -> Iterator[sqlite3.Connection]:
     with closing(sqlite3.connect(DB_PATH)) as conn, conn:
@@ -104,30 +85,9 @@ def init_db() -> None:
         columns = {row[1] for row in conn.execute("PRAGMA table_info(bookings)").fetchall()}
         if "amount" not in columns: conn.execute("ALTER TABLE bookings ADD COLUMN amount REAL DEFAULT 0")
         if "trade_no" not in columns: conn.execute("ALTER TABLE bookings ADD COLUMN trade_no TEXT")
-        conn.execute("""CREATE TABLE IF NOT EXISTS sessions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, session_date TEXT,
-            capacity INTEGER, booked INTEGER DEFAULT 0, price REAL, status TEXT, created_at TEXT)""")
-        conn.execute("""CREATE TABLE IF NOT EXISTS admin_tasks (
-            id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, due_date TEXT,
-            completed INTEGER DEFAULT 0, created_at TEXT)""")
-        conn.execute("""CREATE TABLE IF NOT EXISTS content_records (
-            id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, category TEXT,
-            summary TEXT, status TEXT, updated_at TEXT)""")
         conn.execute("""CREATE TABLE IF NOT EXISTS payments (
             id INTEGER PRIMARY KEY AUTOINCREMENT, booking_id INTEGER, trade_no TEXT UNIQUE,
             amount REAL, status TEXT DEFAULT 'WAIT_BUYER_PAY', created_at TEXT, paid_at TEXT)""")
-        if conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0:
-            conn.executemany("INSERT INTO sessions(title,session_date,capacity,booked,price,status,created_at) VALUES(?,?,?,?,?,?,?)", [
-                ("推光漆器入门体验", date.today().isoformat(), 12, 5, 168, "开放预约", datetime.now().isoformat()),
-                ("亲子剪纸研学课", date.today().isoformat(), 20, 8, 88, "开放预约", datetime.now().isoformat())])
-        if conn.execute("SELECT COUNT(*) FROM admin_tasks").fetchone()[0] == 0:
-            conn.executemany("INSERT INTO admin_tasks(title,due_date,created_at) VALUES(?,?,?)", [
-                ("补充三分钟核心工序视频", None, datetime.now().isoformat()),
-                ("确认下月开放体验场次", None, datetime.now().isoformat()),
-                ("审核AI讲解中的专业术语", None, datetime.now().isoformat())])
-        if conn.execute("SELECT COUNT(*) FROM content_records").fetchone()[0] == 0:
-            conn.executemany("INSERT INTO content_records(name,category,summary,status,updated_at) VALUES(?,?,?,?,?)", [
-                (x["name"], x["category"], x["summary"], "已发布" if i < 4 else "待审核", datetime.now().isoformat()) for i, x in enumerate(HERITAGE)])
         conn.commit()
 
 @asynccontextmanager
@@ -225,6 +185,11 @@ def places(place_type: str | None = Query(None), city: str | None = Query(None))
     if city and city not in ("山西","全部"): items = [x for x in items if city in x["city"]]
     return {"items":items,"total":len(items),"notice":"民宿、价格与开放情况为合作候选，正式推荐前需完成资质和房态核验。"}
 
+@app.post("/api/plan/conversation")
+async def plan_conversation(req: Conversation):
+    return await customize(req, HERITAGE + PLACES)
+
+
 @app.post("/api/plan")
 async def plan(req: PlanRequest): return await deepseek_plan(req, local_plan(req))
 
@@ -300,65 +265,3 @@ async def alipay_notify(request: Request):
             conn.execute("UPDATE payments SET status=?,paid_at=? WHERE trade_no=?",(trade_status,datetime.now().isoformat(),trade_no))
             conn.execute("UPDATE bookings SET status='已支付' WHERE trade_no=?",(trade_no,));conn.commit()
     return "success"
-
-@app.get("/api/dashboard")
-def dashboard():
-    with db() as conn:
-        bookings = conn.execute("SELECT * FROM bookings ORDER BY id DESC LIMIT 20").fetchall()
-        count = conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0]
-        sessions = conn.execute("SELECT * FROM sessions ORDER BY session_date,id DESC").fetchall()
-        tasks = conn.execute("SELECT * FROM admin_tasks ORDER BY completed,id DESC").fetchall()
-        content = conn.execute("SELECT * FROM content_records ORDER BY id DESC").fetchall()
-        paid = conn.execute("SELECT COALESCE(SUM(amount),0) FROM bookings WHERE status='已支付'").fetchone()[0]
-    return {"stats":{"数字档案":len(content),"本月浏览":12840,"预约订单":count,"已支付金额":f"¥{paid:.2f}"},"bookings":[dict(x) for x in bookings],"sessions":[dict(x) for x in sessions],"tasks":[dict(x) for x in tasks],"content":[dict(x) for x in content],"demo":True}
-
-@app.patch("/api/dashboard/bookings/{booking_id}")
-def update_booking(booking_id: int, req: StatusUpdate):
-    allowed = {"待确认","待支付","已支付","已确认","已完成","已取消"}
-    if req.status not in allowed: raise HTTPException(400,"无效订单状态")
-    with db() as conn:
-        cur = conn.execute("UPDATE bookings SET status=? WHERE id=?",(req.status,booking_id));conn.commit()
-        if not cur.rowcount: raise HTTPException(404,"订单不存在")
-    return {"ok":True,"status":req.status}
-
-@app.post("/api/dashboard/sessions", status_code=201)
-def create_session(req: SessionRequest):
-    with db() as conn:
-        cur=conn.execute("INSERT INTO sessions(title,session_date,capacity,booked,price,status,created_at) VALUES(?,?,?,?,?,?,?)",(req.title,req.session_date.isoformat(),req.capacity,0,req.price,req.status,datetime.now().isoformat()));conn.commit()
-    return {"id":cur.lastrowid,"message":"体验场次已创建"}
-
-@app.patch("/api/dashboard/sessions/{session_id}")
-def update_session(session_id: int, req: StatusUpdate):
-    if req.status not in {"开放预约","已满员","已结束","已取消"}: raise HTTPException(400,"无效场次状态")
-    with db() as conn:
-        cur=conn.execute("UPDATE sessions SET status=? WHERE id=?",(req.status,session_id));conn.commit()
-        if not cur.rowcount: raise HTTPException(404,"场次不存在")
-    return {"ok":True}
-
-@app.post("/api/dashboard/tasks", status_code=201)
-def create_task(req: TaskRequest):
-    with db() as conn:
-        cur=conn.execute("INSERT INTO admin_tasks(title,due_date,created_at) VALUES(?,?,?)",(req.title,req.due_date.isoformat() if req.due_date else None,datetime.now().isoformat()));conn.commit()
-    return {"id":cur.lastrowid}
-
-@app.patch("/api/dashboard/tasks/{task_id}")
-def update_task(task_id: int, req: StatusUpdate):
-    completed = 1 if req.status == "已完成" else 0
-    with db() as conn:
-        cur=conn.execute("UPDATE admin_tasks SET completed=? WHERE id=?",(completed,task_id));conn.commit()
-        if not cur.rowcount: raise HTTPException(404,"任务不存在")
-    return {"ok":True}
-
-@app.post("/api/dashboard/content", status_code=201)
-def create_content(req: ContentRequest):
-    with db() as conn:
-        cur=conn.execute("INSERT INTO content_records(name,category,summary,status,updated_at) VALUES(?,?,?,?,?)",(req.name,req.category,req.summary,req.status,datetime.now().isoformat()));conn.commit()
-    return {"id":cur.lastrowid,"message":"文化档案已保存"}
-
-@app.patch("/api/dashboard/content/{content_id}")
-def update_content(content_id: int, req: StatusUpdate):
-    if req.status not in {"草稿","待审核","已发布","已下架"}: raise HTTPException(400,"无效内容状态")
-    with db() as conn:
-        cur=conn.execute("UPDATE content_records SET status=?,updated_at=? WHERE id=?",(req.status,datetime.now().isoformat(),content_id));conn.commit()
-        if not cur.rowcount: raise HTTPException(404,"档案不存在")
-    return {"ok":True}
