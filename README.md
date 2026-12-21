@@ -1,0 +1,23 @@
+# 晋游智绘
+
+在本机双击 start_services.bat 即可启动并重建知识库。脚本默认 Anaconda 安装在用户目录下的 anaconda3。手动启动时，在 Anaconda Prompt 进入项目目录，依次执行
+
+    conda activate jinyou
+    python data/build_rag_db.py
+    python main.py
+
+首次在新电脑上部署时，先用 conda create -n jinyou python=3.11 pip -y 创建环境，激活后执行 python -m pip install -r requirements.txt。
+
+打开 [规划页](http://127.0.0.1:8520/student-planning) 或 [服务状态](http://127.0.0.1:8520/api/health)。用 Ctrl+C 停止前台服务。可选的 start_services.bat tickets 需要 Node.js，会通过 npx 启动 12306 MCP，端口 4123。实时车票还依赖模型和外部服务。
+
+## 配置
+
+已有 .env 时直接编辑，首次安装可复制 .env.example。配置 DEEPSEEK_API_KEY 和 DEEPSEEK_MODEL，模型名以账号可用列表为准，新变量优先于旧的 DEEPSEEK_MODEL_NAME。修改后重启。留空密钥可只查本地资料。有密钥时聊天会发送问题与命中资料给模型。只查本地可访问 /api/knowledge/search?q=碧村遗址 。
+
+地图使用 BAIDU_MAP_BROWSER_AK，请在百度控制台限制来源并允许本机域名。浏览器 AK 会公开，勿填服务端密钥。
+
+## 数据
+
+[国务院第八批国保名单](https://www.gov.cn/zhengce/content/2019-10/16/content_5440577.htm) 中按山西省筛选的五列主表记录保存在 data/heritage.jsonl。运行 python data/build_rag_db.py --refresh 重新下载并更新快照。默认离线构建，合并前端 shanxi-attractions.js 的景点资料，排除旧门票与开放时间。国保名录不代表对外开放。
+
+独立 SQLite 文件 data/jinyou_knowledge.sqlite3 不纳入 Git。rag_store.py 按名称和中文相邻字对检索，最多四条送入聊天模型。模型不可用时展示原始资料及来源。路线历史仍在浏览器本地。运行 python -m unittest 验证检索及模拟模型调用。

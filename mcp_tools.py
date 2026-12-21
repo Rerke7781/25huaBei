@@ -61,7 +61,7 @@ def create_http_tool_function(config: dict):
             }
 
             if config.get('method', 'POST').upper() == 'POST':
-                response = requests.post(config['baseUrl'], headers=headers, json=payload)
+                response = requests.post(config['baseUrl'], headers=headers, json=payload, timeout=10)
             else:
                 response = requests.get(config['baseUrl'], headers=headers, params=payload)
 
