@@ -13,6 +13,7 @@ from langchain_openai import ChatOpenAI
 from langchain.agents import AgentExecutor, create_tool_calling_agent
 from langchain_core.prompts import ChatPromptTemplate
 from mcp_tools import load_mcp_tools_from_config
+import heritage_api
 from rag_store import DB_PATH, search as search_knowledge
 from pydantic import BaseModel, Field
 
@@ -29,7 +30,9 @@ DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com").r
 DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL") or os.getenv("DEEPSEEK_MODEL_NAME") or "deepseek-chat"
 
 # --- 初始化 ---
-app = FastAPI()
+app = FastAPI(title="晋遗智旅", lifespan=heritage_api.lifespan)
+app.include_router(heritage_api.app)
+app.mount("/static", StaticFiles(directory=heritage_api.STATIC), name="static")
 logging.basicConfig(level=logging.INFO)
 
 # CORS：allow_origins=["http://localhost:8520", "http://127.0.0.1:8520"] 时 allow_credentials 必须为 False，否则浏览器会拦截 fetch（表现为 Failed to fetch）
@@ -117,35 +120,18 @@ def create_agent_with_current_date():
 
 # --- API 端点 ---
 @app.get("/")
-async def root():
-    """主页 - 新的携程风格首页"""
-    return FileResponse(FRONTEND_DIR / "index-ctrip.html")
-
-@app.get("/index")
-async def index():
-    """主页别名"""
-    return FileResponse(FRONTEND_DIR / "index-ctrip.html")
-
 @app.get("/home")
-async def home():
-    """主页别名"""
-    return FileResponse(FRONTEND_DIR / "index-ctrip.html")
-
+@app.get("/index")
 @app.get("/student-planning")
-async def student_planning():
-    """学生规划页面 - AI智能规划助手"""
-    return FileResponse(
-        FRONTEND_DIR / "student-planning.html",
-        headers={
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache",
-        },
-    )
-
 @app.get("/travel-guides")
-async def travel_guides():
-    """旅游攻略页面"""
-    return FileResponse(FRONTEND_DIR / "travel-guides.html")
+@app.get("/heritage")
+@app.get("/routes")
+@app.get("/planner")
+@app.get("/guide")
+@app.get("/dashboard")
+async def portal():
+    return FileResponse(heritage_api.STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+
 
 @app.get("/login")
 async def login():
@@ -201,7 +187,7 @@ if _images_dir.is_dir():
 @app.get("/api/config")
 async def get_config():
     """获取前端配置信息"""
-    # 尝试多个可能的环境变量名
+    status = heritage_api.ai_status()
     baidu_ak = (
         os.getenv("BAIDU_MAP_BROWSER_AK") or 
         os.getenv("BAIDU_MAP_AK") or 
@@ -212,6 +198,11 @@ async def get_config():
     logging.info(f"百度地图API密钥状态: {'已配置' if baidu_ak else '未配置'}")
     
     return {
+        "baiduMapAk": baidu_ak,
+        "aiEnabled": status["enabled"],
+        "aiReason": status["reason"],
+        "alipay": heritage_api.alipay_status(),
+        "demo": True,
         "baidu_map_browser_ak": baidu_ak,
         "baidu_map_ak": baidu_ak,  # 兼容旧字段名
         "baidu_map_style_id": os.getenv("BAIDU_MAP_STYLE_ID", "")

@@ -1,4 +1,4 @@
-# 晋游智绘
+# 晋遗智旅
 
 在本机双击 start_services.bat 即可启动并重建知识库。脚本默认 Anaconda 安装在用户目录下的 anaconda3。手动启动时，在 Anaconda Prompt 进入项目目录，依次执行
 
@@ -21,3 +21,11 @@
 [国务院第八批国保名单](https://www.gov.cn/zhengce/content/2019-10/16/content_5440577.htm) 中按山西省筛选的五列主表记录保存在 data/heritage.jsonl。运行 python data/build_rag_db.py --refresh 重新下载并更新快照。默认离线构建，合并前端 shanxi-attractions.js 的景点资料，排除旧门票与开放时间。国保名录不代表对外开放。
 
 独立 SQLite 文件 data/jinyou_knowledge.sqlite3 不纳入 Git。rag_store.py 按名称和中文相邻字对检索，最多四条送入聊天模型。模型不可用时展示原始资料及来源。路线历史仍在浏览器本地。运行 python -m unittest 验证检索及模拟模型调用。
+
+## 新版网页
+
+首页 /、非遗馆 /heritage、主题路线 /routes、随身讲解 /guide、规划 /planner 和工作台 /dashboard 由 static 目录提供。原 /student-planning、/travel-guides 分别打开规划与主题路线。原 /login 和 /chat 接口保留。使用同一个 main.py 和 8520 端口，无需另启服务。已有环境升级时运行 python -m pip install -r requirements.txt。
+
+heritage_api.py 负责非遗业务，regional_data.py 保存文旅候选，platform_services.py 处理模型和支付。新版 /api/chat 结合非遗档案与原知识库。模型不可用时使用本地讲解或直接匹配的资料。新版 /api/plan 不查询实时火车票。
+
+预约与工作台记录保存在 data/heritage.db，启动时自动建表。工作台目前没有登录鉴权，仅限本机演示，请使用模拟联系人。体验、价格、民宿和传承人信息需要核验。未配置支付宝时不支持真实付款。

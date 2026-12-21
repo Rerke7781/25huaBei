@@ -7,3 +7,5 @@ requests
 langchain>=0.3.25,<0.4
 langchain-core>=0.3.25,<0.4
 langchain-openai>=0.2.14,<0.3
+pycryptodome==3.23.0
+qrcode[pil]==8.2
