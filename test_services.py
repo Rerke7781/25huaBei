@@ -37,6 +37,14 @@ class Routes(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(cancel["plan"]["transport"])
             self.assertEqual(rpc.call_count,2)
 
+    async def test_no_stop_returns_rich_recommendations(self,_):
+        result=await self.ask("???????1000?")
+        self.assertEqual(result["stage"],"suggestion")
+        self.assertEqual(len(result["recommendations"]),3)
+        self.assertTrue(all(item["stops"] for item in result["recommendations"]))
+        selected=await self.ask("?".join(result["recommendations"][0]["stops"])+"???",result)
+        self.assertEqual(selected["stage"],"ready")
+
     async def test_station_and_date(self,_):
         with patch("itinerary._mcp_call",side_effect=ConnectionError):
             result=await self.ask("从北京到太原，12月28日坐高铁，玩两天")

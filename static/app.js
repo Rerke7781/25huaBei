@@ -107,6 +107,16 @@ function addTurn(message,user=false){
   tripLog.scrollTop=tripLog.scrollHeight;
   return line;
 }
+function renderRecommendations(items){
+  if(!items?.length)return;
+  const container=document.createElement('div');
+  container.className='route-recommendations';
+  container.innerHTML=items.map((item,index)=>`<article class="route-suggestion"><div class="route-suggestion-top"><span>0${index+1}</span><h3>${escapeHtml(item.title)}</h3></div><p>${escapeHtml(item.audience)}</p><b>${escapeHtml(item.theme)}</b><small>${escapeHtml(item.reason)}</small><button type="button" data-route-choice="${escapeHtml(item.stops.join('、'))}">按这条路线继续</button></article>`).join('');
+  container.querySelectorAll('[data-route-choice]').forEach(button=>button.onclick=()=>requestTrip(button.dataset.routeChoice+'，'+(preferences.days||2)+'天'));
+  const result=$('#planner-result');
+  result.innerHTML='<div class="recommendation-intro"><h2>先从这三条路线里选方向</h2><p>这是基于山西非遗、景区和美食资料整理的参考组合。选中后，我会继续生成每日时间、地图、预算和交通建议。</p></div>';
+  result.append(container);
+}
 async function requestTrip(text,budget=tripForm.elements.budget.value){
   if(pending)return;
   if(activePlan && /^(导航|开始导航|打开导航|给我导航|我要导航|购票|买票|去购票|前往12306|购买车票)$/.test(text.trim())){
@@ -145,6 +155,10 @@ async function requestTrip(text,budget=tripForm.elements.budget.value){
       $('#view-guide').hidden=false;
       activePlan=result.plan;
       offerActions(activePlan);
+    }else if(result.recommendations){
+      activePlan=null;
+      renderRecommendations(result.recommendations);
+      $('#view-guide').hidden=true;
     }else if(result.preferences && !(activePlan && result.stage==='transport')){
       activePlan=null;
       $('#planner-result').innerHTML=emptyPlan;

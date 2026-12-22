@@ -40,6 +40,27 @@ EXTRA = [
 ]
 
 
+def route_recommendations(catalog, days, budget):
+    """Offer concrete route starters when the user has not chosen a stop."""
+    days = days or 2
+    lookup = {item['name']: item for item in catalog}
+    presets = [
+        ('晋商古城线', ['平遥古城', '双林寺', '平遥推光漆器髹饰技艺', '平遥牛肉'],
+         '第一次来山西、喜欢古建和手作', '古城慢游 + 漆器体验 + 晋商饮食'),
+        ('大同古建线', ['云冈石窟', '悬空寺', '大同百花烧麦', '刀削面'],
+         '喜欢历史、石窟和建筑奇观', '北魏石窟 + 悬空寺 + 大同风味'),
+        ('太原周边线', ['晋祠博物馆', '清徐砖雕', '太原锣鼓'],
+         '时间较短、希望交通更省心', '晋文化古建 + 非遗工坊 + 城市美食'),
+    ]
+    result = []
+    for title, wanted, audience, theme in presets:
+        available = [n for n in wanted if n in lookup or any(n in x['name'] for x in catalog)]
+        result.append({'title': title, 'stops': available, 'audience': audience,
+                       'theme': theme, 'days': days, 'budget': budget,
+                       'reason': f'{days}天建议安排 {"、".join(available[:4])}，每天保留 2 至 4 个主要节点，预算按人均 ¥{budget} 先做参考。'})
+    return result
+
+
 def edits(text, catalog, areas):
     """Extract ordered stop requests, including changes like 把晋祠换成双林寺."""
     text = text.replace('云岗','云冈')
@@ -227,13 +248,18 @@ async def customize(req, records):
 
     concrete = [n for n in pref.stops if n in names]
     if not concrete and not pref.areas:
-        known = f'已记下 {days} 天的安排。' if days else ''
-        return ask('destination', known+'你想去哪儿？可以说一个景点、城市或手艺。如果还没想好，我可以推荐。',
-                   ['平遥古城','大同云冈石窟','太原晋祠','你推荐'])
+        recs = route_recommendations(catalog, days, budget)
+        known = f'已记下 {days} 天和人均 ¥{budget} 的预算。' if days else f'先按人均 ¥{budget} 做参考。'
+        return dict(stage='suggestion', reply=known+'还没有指定景点，我先给你三条可执行的方向。你可以点选一条，也可以告诉我偏好的城市、非遗或节奏，我会继续细化成完整攻略。',
+                    suggestions=[r['title'] for r in recs], recommendations=recs,
+                    preferences=pref, budget=budget)
     if days is None:
         place = '、'.join(concrete or pref.areas)
-        return ask('duration', f'记下了，去{place}。准备玩几天？可以顺便告诉我还有哪些必去的地方。',
-                   ['一天','两天','三天','你安排'])
+        recs = route_recommendations(catalog, 2, budget)
+        focused = [r for r in recs if any(place_part in r['title'] for place_part in ('平遥','大同','太原'))]
+        return dict(stage='duration', reply=f'记下了，目的地是{place}。为了先让你看到可执行的参考，我按两天展示一版预览。你准备玩几天？',
+                    suggestions=['一天','两天','三天','你安排'], recommendations=focused or recs,
+                    preferences=pref, budget=budget)
     def allowed(p):
         return not set([p['name'],p['type'],*p['city'].split('·')]).intersection(pref.avoid)
     pool = [p for p in catalog if allowed(p)]
