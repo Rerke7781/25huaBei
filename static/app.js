@@ -341,6 +341,25 @@ async function startPayment(bookingId,amount){
 
 function openChat(prompt=''){$('#chat-panel').classList.add('open');$('#chat-panel').setAttribute('aria-hidden','false');if(prompt){$('#chat-form').message.value=prompt;sendChat(prompt)}}
 function closeChat(){$('#chat-panel').classList.remove('open');$('#chat-panel').setAttribute('aria-hidden','true')}
+
+function setupChatWindow(){
+  const panel=document.querySelector('#chat-panel'),head=panel?.querySelector('.chat-head');
+  if(!panel||!head)return;
+  let dragging=false,startX=0,startY=0,startRight=0,startBottom=0;
+  head.style.cursor='grab';
+  head.addEventListener('pointerdown',event=>{
+    if(event.target.closest('button'))return;
+    dragging=true;head.setPointerCapture(event.pointerId);head.style.cursor='grabbing';
+    const rect=panel.getBoundingClientRect();startX=event.clientX;startY=event.clientY;
+    startRight=window.innerWidth-rect.right;startBottom=window.innerHeight-rect.bottom;panel.style.transition='none';
+  });
+  head.addEventListener('pointermove',event=>{
+    if(!dragging)return;
+    panel.style.right=Math.max(8,Math.min(window.innerWidth-panel.offsetWidth-8,startRight-(event.clientX-startX)))+'px';
+    panel.style.bottom=Math.max(8,Math.min(window.innerHeight-panel.offsetHeight-8,startBottom-(event.clientY-startY)))+'px';
+  });
+  head.addEventListener('pointerup',event=>{dragging=false;head.releasePointerCapture(event.pointerId);head.style.cursor='grab';panel.style.transition='';});
+}
 $$('[data-open-chat]').forEach(x=>x.onclick=()=>openChat());$$('[data-close-chat]').forEach(x=>x.onclick=closeChat);
 $$('[data-prompt]').forEach(x=>x.onclick=()=>openChat(x.dataset.prompt));
 $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const v=e.target.message.value.trim();if(!v)return;
@@ -369,4 +388,5 @@ $('[data-voice-demo]').onclick=()=>speak('你好，我是晋小遗。跟着文�
 $$('.speak-one').forEach(b=>b.onclick=()=>speak(b.parentElement.textContent.replace('▶','')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();closeBooking();closePayment();closeChat()}});
 initVoiceUI();
+setupChatWindow();
 loadContent().then(()=>showView(currentView(),false));

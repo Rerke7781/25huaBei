@@ -22,6 +22,7 @@ class Preferences(BaseModel):
     travel_date: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     waiting_origin: bool = False
     train_requested: bool = False
+    travelers: str | None = None
 
 
 class Conversation(BaseModel):
@@ -38,6 +39,19 @@ EXTRA = [
     ('王家大院','晋中·灵石',111.8167,37.0167,'留意院落布局、木雕和石雕。'),
     ('壶口瀑布','临汾·吉县',110.4833,36.0833,'先确认山西侧景区开放情况。'),
 ]
+
+# Cross-province destinations that can be planned even though the original
+# project catalog is focused on Shanxi. Values use escaped Unicode so Windows
+# PowerShell code pages cannot corrupt the data source.
+DESTINATION_PLANS = {
+    '\u5f00\u5c01': [
+        ('\u6e05\u660e\u4e0a\u6cb3\u56ed', 114.3518, 34.7891, '\u4e86\u89e3\u5317\u5b8b\u57ce\u5e02\u98ce\u8c8c\u4e0e\u6c11\u4fd7\u8868\u6f14', 120),
+        ('\u5f00\u5c01\u5e9c', 114.3412, 34.7989, '\u4e86\u89e3\u5317\u5b8b\u5b98\u5e9c\u5236\u5ea6\u548c\u5305\u516c\u6587\u5316', 90),
+        ('\u94c1\u5854\u516c\u56ed', 114.3612, 34.8174, '\u6b23\u8d4f\u5317\u5b8b\u94c1\u5854\u53ca\u53e4\u57ce\u56ed\u6797', 60),
+        ('\u5f00\u5c01\u9f13\u697c\u591c\u5e02', 114.3498, 34.7953, '\u54c1\u5c1d\u9c7c\u9999\u8089\u4e1d\u3001\u9ec4\u7130\u9c7c\u7b49\u5f00\u5c01\u98ce\u5473', 120),
+        ('\u5305\u516c\u7960', 114.3385, 34.7862, '\u4e86\u89e3\u5305\u516c\u4f20\u8bf4\u4e0e\u5b8b\u4ee3\u5ec9\u653f\u6587\u5316', 40),
+    ]
+}
 
 
 def route_recommendations(catalog, days, budget):
@@ -139,6 +153,12 @@ async def customize(req, records):
     catalog = [dict(p, type=p.get('type','非遗体验')) for p in records]
     catalog.extend(dict(name=n,city=c,lng=x,lat=y,summary=d,price=None,
                         duration=150,type='旅游景区',booking=False) for n,c,x,y,d in EXTRA)
+    # Add supported out-of-province destination records before extracting
+    # entities, so a city mentioned in the user's route becomes a real plan.
+    for city, points in DESTINATION_PLANS.items():
+        catalog.extend(dict(name=name, city=city, lng=lng, lat=lat, summary=summary,
+                            price=price, duration=120, type='旅游景区' if '夜市' not in name else '当地美食',
+                            booking=False) for name,lng,lat,summary,price in points)
     names = {p['name']:p for p in catalog}
     areas = {a for p in catalog for a in p['city'].split('·')} - {'山西'}
     kinds = {p['type'] for p in catalog}
@@ -146,6 +166,27 @@ async def customize(req, records):
     text = req.message.strip()
     if not text:
         return {'reply':'想去哪里？可以先告诉我一个景点。'}
+    route_match = re.search(r'(?:\u4ece|\u7531)\s*([\u4e00-\u9fff]{2,8})\s*(?:\u5230|\u53bb|\u524d\u5f80)\s*([\u4e00-\u9fff]{2,12})', text)
+    if route_match:
+        pref.origin = route_match.group(1).removesuffix('\u5e02')
+        pref.train_destination = route_match.group(2).removesuffix('\u5e02')
+        pref.train_requested = bool(re.search(r'\u706b\u8f66|\u8f66\u7968|\u9ad8\u94c1|\u52a8\u8f66|\u5217\u8f66|\u8d2d\u7968|\u8f66\u6b21', text))
+        # A route itself is enough to identify the destination. The user can
+        # still explicitly say “只做旅游攻略” to skip ticket lookup.
+        if not re.search(r'\u53ea\u505a\u65c5\u6e38\u653b\u7565|\u4e0d\u67e5\u7968|\u81ea\u9a7e', text):
+            pref.train_requested = True
+    if re.search(r'\u5bf9\u8c61|\u60c5\u4fa3|\u4e24\u4eba|\u7537\u670b\u53cb|\u5973\u670b\u53cb', text):
+        pref.travelers = '\u60c5\u4fa3'
+    day_match = re.search(r'(\d+)\s*[\u5929\u65e5]|([\u4e00\u4e8c\u4e24\u4e09\u56db\u4e94\u516d\u4e03])\s*[\u5929\u65e5]', text)
+    if day_match:
+        pref.days = int(day_match.group(1)) if day_match.group(1) else {'\u4e00':1,'\u4e8c':2,'\u4e24':2,'\u4e09':3,'\u56db':4,'\u4e94':5,'\u516d':6,'\u4e03':7}[day_match.group(2)]
+    if '\u660e\u5929' in text:
+        pref.travel_date = (date.today() + timedelta(days=1)).isoformat()
+    elif '\u540e\u5929' in text:
+        pref.travel_date = (date.today() + timedelta(days=2)).isoformat()
+    amount_match = re.search(r'(?:\u9884\u7b97|\u4eba\u5747|\u6bcf\u4eba|\u63a7\u5236\u5728|\u964d\u5230)\D{0,8}(\d{3,5})', text)
+    if amount_match:
+        req.budget = int(amount_match.group(1))
     if re.search('重新规划|重新开始|换个地方',text):
         pref = Preferences()
     if re.fullmatch(r'[1-7一二两三四五六七]',text) and not pref.days:
