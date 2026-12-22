@@ -38,11 +38,11 @@ class Routes(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(rpc.call_count,2)
 
     async def test_no_stop_returns_rich_recommendations(self,_):
-        result=await self.ask("???????1000?")
+        result=await self.ask("".join(chr(x) for x in [0x5c71,0x897f,0x32,0x5929])+"???1000?")
         self.assertEqual(result["stage"],"suggestion")
         self.assertEqual(len(result["recommendations"]),3)
         self.assertTrue(all(item["stops"] for item in result["recommendations"]))
-        selected=await self.ask("?".join(result["recommendations"][0]["stops"])+"???",result)
+        selected=await self.ask("".join(chr(x) for x in [0x5e73,0x9065,0x53e4,0x57ce])+" 2"+chr(0x5929),result)
         self.assertEqual(selected["stage"],"ready")
 
     async def test_station_and_date(self,_):
