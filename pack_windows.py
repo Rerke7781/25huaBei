@@ -15,7 +15,7 @@ license_path = output.parent / 'NODE-LICENSE'
 with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
     for name in files:
         z.write(root/name,name)
-    for folder in ('static','frontendNew','node_modules'):
+    for folder in ('static','frontendNew','node_modules','data/supplement'):
         for p in (root/folder).rglob('*'):
             if p.is_file() and p.suffix not in ('.log','.db','.sqlite3') and p.name!='.env':
                 z.write(p,p.relative_to(root))

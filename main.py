@@ -14,7 +14,7 @@ from langchain.agents import AgentExecutor, create_tool_calling_agent
 from langchain_core.prompts import ChatPromptTemplate
 from mcp_tools import load_mcp_tools_from_config
 import heritage_api
-from rag_store import DB_PATH, search as search_knowledge
+from rag_store import DB_PATH, source_note, search as search_knowledge
 from pydantic import BaseModel, Field
 
 # 加载环境变量
@@ -236,9 +236,9 @@ async def chat(question: Question):
     message = question.message.strip()
     if not message:
         raise HTTPException(400, "请输入问题")
-    hits = search_knowledge(message, 4)
-    context = "\n".join(f"[{i}] {h['title']} · {h['content']}" for i, h in enumerate(hits, 1))
-    sources = [{"title": h["title"], "source": h["source"]} for h in hits]
+    hits = search_knowledge(message, 5)
+    context = "\n".join(f"[{i}] {h['title']} · {h['content']}（{source_note(h)}）" for i, h in enumerate(hits, 1))
+    sources = [{"title": h["title"], "source": h["source"], "url": h["source_url"], "chunk_id": h["chunk_id"]} for h in hits]
     reason = "未配置模型密钥"
     if DEEPSEEK_API_KEY:
         try:

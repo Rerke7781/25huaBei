@@ -53,9 +53,71 @@ if "--refresh" in sys.argv:
     snapshot.write_text("".join(json.dumps(site, ensure_ascii=False) + "\n" for site in sites), "utf8")
 
 records.extend(json.loads(line) for line in snapshot.read_text("utf8").splitlines())
+sys.path.insert(0, str(ROOT))
+from rag_store import tokens
+
+
+def sections(doc):
+    yield "body", doc["content"]
+    if "route" in doc:
+        route = doc["route"]
+        days = {}
+        for s in route["daily_stops"]:
+            days.setdefault(s["day"], []).append(
+                f"{s['time']} {s['stop']}（{s['priority']}，{s['duration_min']}分钟，{s['transport']}）")
+        for day, stops in days.items():
+            yield f"day-{day}", f"第{day}天：" + "；".join(stops)
+        b = route["budget"]
+        items = [f"{i['item']}{i['amount']}元（{i['note']}）" for i in b["items"]]
+        yield "budget", (f"预算每{b['per']}{b['total']}元：" + "；".join(items)
+                         + "。不包含：" + "、".join(b["excluded"]) + "。" + b["basis"]
+                         + (route.get("low_budget_basis") or ""))
+        yield "transport", (f"{route['start']}至{route['end']}，{route['recommended_duration']}。"
+                            + route["transport_basis"] + "。需核验：" + "、".join(route["needs_verification"]))
+    if "corridor" in doc:
+        c = doc["corridor"]
+        for n, s in enumerate(c["segments"], 1):
+            yield f"segment-{n}", "，".join(str(s[key]) for key in ("mode","route","duration","fare","note"))
+        yield "checks", "需核验：" + "、".join(c["needs_verification"])
+
+
+def add(conn, group, doc):
+    key = doc["id"]
+    conn.execute("INSERT INTO documents VALUES (?,?,?)", (key, group, json.dumps(doc, ensure_ascii=False)))
+    tags = doc["tags"]
+    if isinstance(tags, list):
+        tags = "、".join([*tags, doc["region"], doc["category"]])
+    for section, content in sections(doc):
+        cur = conn.execute("""INSERT INTO knowledge
+            (chunk_id,doc_id,section,title,content,tags,source,source_url,verification_status,collected_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            (f"{key}:{section}", key, section, doc["title"], content, tags,
+             doc.get("source_name") or doc["source"], doc.get("source_url", ""),
+             doc.get("verification_status", "legacy"), doc.get("collected_at", "")))
+        conn.execute("INSERT INTO knowledge_fts(rowid,title,tags,content) VALUES (?,?,?,?)",
+                     (cur.lastrowid, *(" ".join(tokens(t)) for t in (doc["title"], tags, content))))
+
+
 with sqlite3.connect(DB) as conn:
+    conn.execute("PRAGMA foreign_keys=ON")
     conn.execute("BEGIN IMMEDIATE")
-    conn.execute("DROP TABLE IF EXISTS knowledge")
-    conn.execute("CREATE TABLE knowledge (id INTEGER PRIMARY KEY, title TEXT NOT NULL, content TEXT NOT NULL, tags TEXT, source TEXT NOT NULL)")
-    conn.executemany("INSERT INTO knowledge(title,content,tags,source) VALUES (?,?,?,?)", [(r["title"], r["content"], r["tags"], r["source"]) for r in records])
-print(f"built {len(records)} records -> {DB}")
+    for table in ("knowledge_fts", "knowledge", "documents", "source_catalog"):
+        conn.execute(f"DROP TABLE IF EXISTS {table}")
+    conn.execute("CREATE TABLE documents(doc_id TEXT PRIMARY KEY, group_no INTEGER, raw_json TEXT)")
+    conn.execute("CREATE TABLE source_catalog(group_no INTEGER PRIMARY KEY, raw_json TEXT)")
+    conn.execute("""CREATE TABLE knowledge (
+        id INTEGER PRIMARY KEY, chunk_id TEXT UNIQUE NOT NULL, doc_id TEXT REFERENCES documents(doc_id),
+        section TEXT, title TEXT NOT NULL, content TEXT NOT NULL, tags TEXT, source TEXT NOT NULL,
+        source_url TEXT, verification_status TEXT, collected_at TEXT)""")
+    conn.execute("CREATE VIRTUAL TABLE knowledge_fts USING fts5(title,tags,content)")
+    for n, doc in enumerate(records):
+        kind = "attraction" if "frontendNew" in doc["source"] else "heritage"
+        add(conn, 0, dict(doc, id=f"{kind}-{n}"))
+    folder = DB.parent / "supplement"
+    for group in range(1, 6):
+        catalog = (folder / f"g{group}_sources.json").read_text("utf-8-sig")
+        conn.execute("INSERT INTO source_catalog VALUES (?,?)", (group, catalog))
+        for line in (folder / f"g{group}_documents.jsonl").read_text("utf-8-sig").splitlines():
+            if line.strip():
+                add(conn, group, json.loads(line))
+    print(conn.execute("SELECT count(distinct doc_id), count(*) FROM knowledge").fetchone(), DB)

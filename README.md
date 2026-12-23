@@ -29,7 +29,7 @@
 
 [国务院第八批国保名单](https://www.gov.cn/zhengce/content/2019-10/16/content_5440577.htm) 中按山西省筛选的五列主表记录保存在 data/heritage.jsonl。运行 python data/build_rag_db.py --refresh 重新下载并更新快照。默认离线构建，合并前端 shanxi-attractions.js 的景点资料，排除旧门票与开放时间。国保名录不代表对外开放。
 
-独立 SQLite 文件 data/jinyou_knowledge.sqlite3 不纳入 Git。rag_store.py 按名称和中文相邻字对检索，最多四条送入聊天模型。模型不可用时展示原始资料及来源。路线历史仍在浏览器本地。运行 python -m unittest 验证检索及模拟模型调用。
+独立 SQLite 文件 data/jinyou_knowledge.sqlite3 不纳入 Git。rag_store.py 使用 SQLite FTS5 和 BM25 检索，最多五篇送入聊天模型。详见[五组补充资料的建库和检索评测](evaluation/README.md)。模型不可用时展示原始资料及来源。路线历史仍在浏览器本地。运行 python -m unittest 验证检索及模拟模型调用。
 
 ## 新版网页
 

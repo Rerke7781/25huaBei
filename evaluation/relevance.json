@@ -1,0 +1,156 @@
+{
+  "eval_fact_001": [
+    "g02_pingyao_001"
+  ],
+  "eval_fact_002": [
+    "g02_yungang_001"
+  ],
+  "eval_fact_003": [
+    "JY-HER-019"
+  ],
+  "eval_fact_004": [
+    "JY-HER-001",
+    "g05_etq_006"
+  ],
+  "eval_fact_005": [
+    "JY-HER-019"
+  ],
+  "eval_fact_006": [
+    "g02_hukou_001"
+  ],
+  "eval_fact_007": [
+    "g02_yungang_003",
+    "g05_etq_017",
+    "g05_etq_019",
+    "g05_etq_016"
+  ],
+  "eval_fact_008": [
+    "JY-HER-020"
+  ],
+  "eval_ich_001": [
+    "JY-HER-002",
+    "g05_etq_006"
+  ],
+  "eval_ich_002": [
+    "JY-HER-002",
+    "g05_etq_006"
+  ],
+  "eval_ich_003": [
+    "JY-HER-020"
+  ],
+  "eval_ich_004": [
+    "JY-HER-003"
+  ],
+  "eval_ich_005": [
+    "JY-HER-019"
+  ],
+  "eval_ich_006": [
+    "JY-HER-002"
+  ],
+  "eval_attr_001": [],
+  "eval_attr_002": [
+    "g02_yungang_003",
+    "g05_etq_017"
+  ],
+  "eval_attr_003": [
+    "g05_etq_003"
+  ],
+  "eval_attr_004": [
+    "g02_hukou_002",
+    "g05_etq_010"
+  ],
+  "eval_attr_005": [
+    "g02_hukou_002",
+    "g05_etq_010"
+  ],
+  "eval_food_001": [
+    "g03_food_01"
+  ],
+  "eval_food_002": [
+    "g03_food_02",
+    "JY-HER-016"
+  ],
+  "eval_food_003": [
+    "g03_food_04"
+  ],
+  "eval_food_004": [
+    "g03_food_03",
+    "JY-HER-034"
+  ],
+  "eval_food_005": [
+    "g03_food_12"
+  ],
+  "eval_budget_001": [
+    "g05_etq_016",
+    "g05_etq_018"
+  ],
+  "eval_budget_002": [
+    "g05_etq_016"
+  ],
+  "eval_budget_003": [
+    "g05_etq_021",
+    "g05_etq_016"
+  ],
+  "eval_budget_004": [
+    "G04-RT-08"
+  ],
+  "eval_budget_005": [
+    "g05_etq_018"
+  ],
+  "eval_mt_001": [
+    "G04-RT-02",
+    "g02_combo_001"
+  ],
+  "eval_mt_002": [
+    "G04-RT-08",
+    "g05_etq_018",
+    "g05_etq_021"
+  ],
+  "eval_mt_003": [
+    "g05_etq_011",
+    "g05_etq_014"
+  ],
+  "eval_mt_004": [
+    "g05_etq_010",
+    "g05_etq_022"
+  ],
+  "eval_mt_005": [
+    "g05_etq_015",
+    "G04-RT-10"
+  ],
+  "eval_mt_006": [
+    "g05_etq_016",
+    "g05_etq_017"
+  ],
+  "eval_opening_hours_005": [
+    "g02_hukou_002",
+    "g05_etq_010"
+  ],
+  "eval_etq_001": [
+    "g05_etq_002"
+  ],
+  "eval_etq_002": [
+    "g05_etq_004"
+  ],
+  "eval_etq_003": [
+    "g05_etq_005"
+  ],
+  "eval_etq_004": [
+    "g05_etq_001"
+  ],
+  "eval_etq_005": [
+    "g05_etq_008",
+    "g02_yungang_002"
+  ],
+  "eval_etq_006": [
+    "g05_etq_010",
+    "g02_hukou_002"
+  ],
+  "eval_etq_007": [
+    "g05_etq_009"
+  ],
+  "eval_etq_008": [
+    "g05_etq_003",
+    "g05_etq_018"
+  ]
+}
