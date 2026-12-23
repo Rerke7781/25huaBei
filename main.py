@@ -14,6 +14,7 @@ from langchain.agents import AgentExecutor, create_tool_calling_agent
 from langchain_core.prompts import ChatPromptTemplate
 from mcp_tools import load_mcp_tools_from_config
 import heritage_api
+from rag.retrieval import Mode, retrieve
 from rag_store import DB_PATH, source_note, search as search_knowledge
 from pydantic import BaseModel, Field
 
@@ -223,9 +224,15 @@ async def health_check():
             "knowledge_ready": DB_PATH.exists(), "mcp_tools_loaded": len(mcp_tools)}
 
 @app.get("/api/knowledge/search")
-async def knowledge_search(q: str = "", limit: int = 5):
+async def knowledge_search(q: str = "", limit: int = 5, mode: Mode = "hybrid"):
     """Search the local, versioned travel knowledge base without calling an LLM."""
-    return {"query": q, "results": search_knowledge(q, max(1, min(limit, 10)))}
+    try:
+        results, used = await asyncio.to_thread(retrieve, q, max(1, min(limit, 10)), mode)
+    except Exception as exc:
+        if mode != "vector":
+            raise
+        raise HTTPException(503, "向量索引不可用，请检查模型和建库状态") from exc
+    return {"query": q, "mode": used, "results": results}
 
 class Question(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
@@ -236,7 +243,7 @@ async def chat(question: Question):
     message = question.message.strip()
     if not message:
         raise HTTPException(400, "请输入问题")
-    hits = search_knowledge(message, 5)
+    hits = await asyncio.to_thread(search_knowledge, message, 5)
     context = "\n".join(f"[{i}] {h['title']} · {h['content']}（{source_note(h)}）" for i, h in enumerate(hits, 1))
     sources = [{"title": h["title"], "source": h["source"], "url": h["source_url"], "chunk_id": h["chunk_id"]} for h in hits]
     reason = "未配置模型密钥"

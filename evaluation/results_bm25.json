@@ -1,0 +1,1361 @@
+[
+  {
+    "id": "eval_fact_001",
+    "query": "平遥古城位于山西省哪个地级市？",
+    "behavior": "answer",
+    "expected": [
+      "g02_pingyao_001"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g02_pingyao_001:body",
+      "G04-RT-13:transport",
+      "g02_pingyao_002:body",
+      "G04-RT-09:day-2",
+      "g02_combo_001:body",
+      "G04-RT-02:transport",
+      "attraction-0:body",
+      "G04-RT-03:day-1",
+      "G04-TR-01:body",
+      "g02_zhenguo_001:body"
+    ]
+  },
+  {
+    "id": "eval_fact_002",
+    "query": "云冈石窟位于山西省哪座城市？",
+    "behavior": "answer",
+    "expected": [
+      "g02_yungang_001"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g02_yungang_001:body",
+      "g02_combo_002:body",
+      "g05_etq_017:body",
+      "g02_yungang_003:body",
+      "g02_yungang_002:body",
+      "G04-RT-04:day-1",
+      "attraction-1:body",
+      "g05_etq_008:body",
+      "g05_etq_019:body",
+      "g05_etq_016:body"
+    ]
+  },
+  {
+    "id": "eval_fact_003",
+    "query": "五台山佛乐在国家级非物质文化遗产名录中属于哪一类？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-019"
+    ],
+    "ranks": [
+      2
+    ],
+    "chunks": [
+      "g05_etq_004:body",
+      "JY-HER-019:body",
+      "JY-HER-032:body",
+      "JY-HER-016:body",
+      "JY-HER-005:body",
+      "g02_wutai_001:body",
+      "JY-HER-009:body",
+      "JY-HER-001:body",
+      "JY-HER-013:body",
+      "JY-HER-036:body"
+    ]
+  },
+  {
+    "id": "eval_fact_004",
+    "query": "平遥推光漆器髹饰技艺的国家级非遗项目编号和申报地区是什么？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-001",
+      "g05_etq_006"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "JY-HER-001:body",
+      "g05_etq_006:body",
+      "JY-HER-039:body",
+      "g03_ich_04:body",
+      "JY-HER-003:body",
+      "JY-HER-032:body",
+      "JY-HER-002:body",
+      "JY-HER-004:body",
+      "JY-HER-038:body",
+      "JY-HER-025:body"
+    ]
+  },
+  {
+    "id": "eval_fact_005",
+    "query": "五台山的佛教传承同时包含哪两种？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-019"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "JY-HER-019:body",
+      "G04-RT-05:budget",
+      "JY-HER-020:body",
+      "g02_wutai_001:body",
+      "attraction-3:body",
+      "G04-RT-11:budget",
+      "attraction-1:body",
+      "g02_wutai_002:body",
+      "JY-HER-021:body",
+      "G04-TR-03:segment-2"
+    ]
+  },
+  {
+    "id": "eval_fact_006",
+    "query": "壶口瀑布位于山西省哪个市哪个县？",
+    "behavior": "answer",
+    "expected": [
+      "g02_hukou_001"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g02_hukou_001:body",
+      "G04-RT-06:day-1",
+      "g05_etq_010:body",
+      "g02_hukou_002:body",
+      "attraction-4:body",
+      "G04-RT-07:day-3",
+      "G04-TR-05:body",
+      "JY-HER-037:body",
+      "g02_yungang_001:body",
+      "g02_xuankong_001:body"
+    ]
+  },
+  {
+    "id": "eval_fact_007",
+    "query": "云冈石窟从2026年4月15日起，门票预约周期是多少？",
+    "behavior": "answer_with_date",
+    "expected": [
+      "g02_yungang_003",
+      "g05_etq_017",
+      "g05_etq_019",
+      "g05_etq_016"
+    ],
+    "ranks": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "chunks": [
+      "g05_etq_017:body",
+      "g05_etq_019:body",
+      "g02_yungang_003:body",
+      "g05_etq_016:body",
+      "G04-RT-04:budget",
+      "g02_yungang_002:body",
+      "g02_yungang_001:body",
+      "g02_combo_002:body",
+      "attraction-1:body",
+      "G04-RT-11:budget"
+    ]
+  },
+  {
+    "id": "eval_fact_008",
+    "query": "五台山佛乐使用什么记谱谱系？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-020"
+    ],
+    "ranks": [
+      2
+    ],
+    "chunks": [
+      "g05_etq_004:body",
+      "JY-HER-020:body",
+      "JY-HER-019:body",
+      "JY-HER-021:body",
+      "g02_wutai_001:body",
+      "g05_etq_002:body",
+      "G04-TR-03:segment-2",
+      "G04-RT-11:day-5",
+      "G04-RT-05:day-2",
+      "heritage-72:body"
+    ]
+  },
+  {
+    "id": "eval_ich_001",
+    "query": "平遥推光漆器髹饰技艺的主要工序有哪些？请至少说出四项。",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-002",
+      "g05_etq_006"
+    ],
+    "ranks": [
+      1,
+      4
+    ],
+    "chunks": [
+      "g05_etq_006:body",
+      "JY-HER-001:body",
+      "g03_ich_04:body",
+      "JY-HER-002:body",
+      "JY-HER-004:body",
+      "JY-HER-039:body",
+      "JY-HER-003:body",
+      "G04-RT-02:day-2",
+      "G04-RT-08:day-2",
+      "g03_food_12:body"
+    ]
+  },
+  {
+    "id": "eval_ich_002",
+    "query": "平遥推光漆器产品主要分为哪两大类？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-002",
+      "g05_etq_006"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g05_etq_006:body",
+      "JY-HER-002:body",
+      "JY-HER-001:body",
+      "JY-HER-004:body",
+      "g03_ich_04:body",
+      "JY-HER-003:body",
+      "G04-RT-02:day-2",
+      "G04-RT-08:day-2",
+      "JY-HER-039:body",
+      "g05_etq_007:body"
+    ]
+  },
+  {
+    "id": "eval_ich_003",
+    "query": "五台山佛乐的声乐有哪些形式？器乐又有什么作用？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-020"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "JY-HER-020:body",
+      "g05_etq_004:body",
+      "JY-HER-019:body",
+      "JY-HER-021:body",
+      "g02_wutai_001:body",
+      "G04-TR-03:segment-2",
+      "G04-RT-11:day-5",
+      "G04-RT-05:day-2",
+      "heritage-72:body",
+      "heritage-63:body"
+    ]
+  },
+  {
+    "id": "eval_ich_004",
+    "query": "平遥推光漆器髹饰技艺的国家级代表性传承人名单中包括哪些人？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-003"
+    ],
+    "ranks": [
+      2
+    ],
+    "chunks": [
+      "JY-HER-001:body",
+      "JY-HER-003:body",
+      "g05_etq_006:body",
+      "g03_ich_04:body",
+      "JY-HER-031:body",
+      "JY-HER-036:body",
+      "JY-HER-002:body",
+      "JY-HER-015:body",
+      "JY-HER-039:body",
+      "JY-HER-007:body"
+    ]
+  },
+  {
+    "id": "eval_ich_005",
+    "query": "五台山佛乐常见的早课曲目有哪些？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-019"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "JY-HER-019:body",
+      "g05_etq_004:body",
+      "JY-HER-020:body",
+      "JY-HER-021:body",
+      "g02_wutai_001:body",
+      "G04-TR-03:segment-2",
+      "G04-RT-11:day-5",
+      "G04-RT-05:day-2",
+      "heritage-72:body",
+      "JY-HER-011:body"
+    ]
+  },
+  {
+    "id": "eval_ich_006",
+    "query": "平遥推光漆器的罩漆主要由哪两种原料炼制？",
+    "behavior": "answer",
+    "expected": [
+      "JY-HER-002"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "JY-HER-002:body",
+      "g05_etq_006:body",
+      "JY-HER-004:body",
+      "JY-HER-001:body",
+      "g03_ich_04:body",
+      "JY-HER-003:body",
+      "G04-RT-02:transport",
+      "G04-RT-08:day-2",
+      "JY-HER-039:body",
+      "g05_etq_007:body"
+    ]
+  },
+  {
+    "id": "eval_attr_001",
+    "query": "云冈石窟2025年公告列出的日最大承载量和瞬时最大承载量分别是多少？",
+    "behavior": "answer_with_date",
+    "expected": [],
+    "ranks": [],
+    "chunks": [
+      "g05_etq_016:body",
+      "g02_yungang_003:body",
+      "g02_combo_002:body",
+      "g05_etq_017:body",
+      "g02_yungang_002:body",
+      "g05_etq_019:body",
+      "G04-RT-04:transport",
+      "g02_yungang_001:body",
+      "attraction-1:body",
+      "g05_etq_008:body"
+    ]
+  },
+  {
+    "id": "eval_attr_002",
+    "query": "云冈石窟从2025年起是否还保留现场人工窗口购票？",
+    "behavior": "answer_with_date",
+    "expected": [
+      "g02_yungang_003",
+      "g05_etq_017"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g05_etq_017:body",
+      "g02_yungang_003:body",
+      "g05_etq_019:body",
+      "G04-RT-04:body",
+      "g05_etq_016:body",
+      "g05_etq_008:body",
+      "g02_yungang_001:body",
+      "g02_combo_002:body",
+      "g02_yungang_002:body",
+      "attraction-1:body"
+    ]
+  },
+  {
+    "id": "eval_attr_003",
+    "query": "五台山景区所有寺庙区域都对游客开放吗？",
+    "behavior": "answer_with_date",
+    "expected": [
+      "g05_etq_003"
+    ],
+    "ranks": [
+      2
+    ],
+    "chunks": [
+      "JY-HER-021:body",
+      "g05_etq_003:body",
+      "g02_wutai_002:body",
+      "g05_etq_018:body",
+      "G04-TR-03:segment-2",
+      "g05_etq_002:body",
+      "G04-RT-05:day-1",
+      "g05_etq_012:body",
+      "g05_etq_011:body",
+      "G04-RT-11:budget"
+    ]
+  },
+  {
+    "id": "eval_attr_004",
+    "query": "壶口瀑布景区的旺季是哪几个月？",
+    "behavior": "answer",
+    "expected": [
+      "g02_hukou_002",
+      "g05_etq_010"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g05_etq_010:body",
+      "g02_hukou_002:body",
+      "G04-RT-06:day-1",
+      "g02_hukou_001:body",
+      "attraction-4:body",
+      "G04-RT-07:budget",
+      "G04-TR-05:body",
+      "JY-HER-014:body",
+      "G04-RT-04:budget",
+      "G04-RT-11:budget"
+    ]
+  },
+  {
+    "id": "eval_attr_005",
+    "query": "壶口瀑布的门票可以多次入园吗？",
+    "behavior": "answer",
+    "expected": [
+      "g02_hukou_002",
+      "g05_etq_010"
+    ],
+    "ranks": [
+      3,
+      4
+    ],
+    "chunks": [
+      "G04-RT-06:budget",
+      "g02_hukou_001:body",
+      "g05_etq_010:body",
+      "g02_hukou_002:body",
+      "attraction-4:body",
+      "G04-RT-07:day-3",
+      "G04-TR-05:body",
+      "G04-RT-04:budget",
+      "g03_ich_01:body",
+      "G04-RT-11:budget"
+    ]
+  },
+  {
+    "id": "eval_attr_006",
+    "query": "五台山台顶现在可以随意徒步吗？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "g05_etq_011:body",
+      "g05_etq_012:body",
+      "g02_wutai_002:body",
+      "G04-RT-11:day-3",
+      "attraction-3:body",
+      "g05_etq_004:body",
+      "G04-RT-05:transport",
+      "JY-HER-021:body",
+      "g05_etq_001:body",
+      "G04-TR-03:segment-2"
+    ]
+  },
+  {
+    "id": "eval_food_001",
+    "query": "平遥牛肉是哪个县的著名特产？",
+    "behavior": "answer",
+    "expected": [
+      "g03_food_01"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g03_food_01:body",
+      "g03_ich_05:body",
+      "JY-HER-038:body",
+      "G04-RT-13:day-1",
+      "JY-HER-037:body",
+      "g03_food_23:body",
+      "G04-RT-06:transport",
+      "g02_qiaojia_001:body",
+      "g02_guangsheng_002:body",
+      "g03_food_05:body"
+    ]
+  },
+  {
+    "id": "eval_food_002",
+    "query": "太谷饼产自山西哪里？",
+    "behavior": "answer",
+    "expected": [
+      "g03_food_02",
+      "JY-HER-016"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g03_food_02:body",
+      "JY-HER-016:body",
+      "g03_ich_03:body",
+      "JY-HER-017:body",
+      "JY-HER-038:body",
+      "JY-HER-018:body",
+      "G04-RT-03:day-3",
+      "JY-HER-032:body",
+      "g03_food_23:body",
+      "JY-HER-036:body"
+    ]
+  },
+  {
+    "id": "eval_food_003",
+    "query": "莜面栲栳栳的主要原料是什么？",
+    "behavior": "answer",
+    "expected": [
+      "g03_food_04"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g03_food_04:body",
+      "g03_ich_08:body",
+      "g03_food_23:body",
+      "JY-HER-017:body",
+      "JY-HER-004:body",
+      "g05_etq_013:body",
+      "G04-TR-03:segment-4",
+      "JY-HER-026:body",
+      "JY-HER-014:body",
+      "g03_food_22:body"
+    ]
+  },
+  {
+    "id": "eval_food_004",
+    "query": "刀削面通常使用什么工具削面？",
+    "behavior": "answer",
+    "expected": [
+      "g03_food_03",
+      "JY-HER-034"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "JY-HER-034:body",
+      "g03_food_03:body",
+      "JY-HER-032:body",
+      "g03_food_23:body",
+      "g03_ich_08:body",
+      "g05_etq_007:body",
+      "G04-RT-01:day-1",
+      "g05_etq_006:body",
+      "g02_shuanglin_002:body",
+      "JY-HER-035:body"
+    ]
+  },
+  {
+    "id": "eval_food_005",
+    "query": "山西老陈醋的主要原料是什么？",
+    "behavior": "answer",
+    "expected": [
+      "g03_food_12"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g03_food_12:body",
+      "g03_ich_01:body",
+      "g03_food_05:body",
+      "g03_food_10:body",
+      "g03_food_07:body",
+      "JY-HER-017:body",
+      "g03_food_03:body",
+      "JY-HER-004:body",
+      "g05_etq_013:body",
+      "G04-TR-03:segment-4"
+    ]
+  },
+  {
+    "id": "eval_budget_001",
+    "query": "给一名学生做低预算行程时，第一步应该核实哪些优惠和预约信息？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_016",
+      "g05_etq_018"
+    ],
+    "ranks": [
+      1,
+      3
+    ],
+    "chunks": [
+      "g05_etq_016:body",
+      "g02_yungang_003:body",
+      "g05_etq_018:body",
+      "G04-RT-13:transport",
+      "G04-RT-08:budget",
+      "G04-RT-12:transport",
+      "g03_ich_04:body",
+      "G04-RT-01:budget",
+      "G04-RT-06:budget",
+      "g05_etq_017:body"
+    ]
+  },
+  {
+    "id": "eval_budget_002",
+    "query": "普通学生去云冈石窟，是否一定可以免票？",
+    "behavior": "answer_with_date",
+    "expected": [
+      "g05_etq_016"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g05_etq_016:body",
+      "g05_etq_017:body",
+      "g02_yungang_003:body",
+      "g02_yungang_001:body",
+      "g02_combo_002:body",
+      "g02_yungang_002:body",
+      "G04-RT-04:day-1",
+      "attraction-1:body",
+      "g05_etq_008:body",
+      "g05_etq_019:body"
+    ]
+  },
+  {
+    "id": "eval_budget_003",
+    "query": "遇到“低价团”“补贴旅游”“购物送旅游”时，应该怎么判断和处理？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_021",
+      "g05_etq_016"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g05_etq_021:body",
+      "g05_etq_016:body",
+      "g05_etq_019:body",
+      "g05_etq_003:body",
+      "g05_etq_015:body",
+      "g05_etq_001:body",
+      "G04-RT-04:budget",
+      "JY-HER-030:body",
+      "G04-RT-01:budget",
+      "G04-RT-11:budget"
+    ]
+  },
+  {
+    "id": "eval_budget_004",
+    "query": "一份可执行的路线预算，除了总价，还应明确说明哪些不包含的费用？",
+    "behavior": "answer",
+    "expected": [
+      "G04-RT-08"
+    ],
+    "ranks": [
+      4
+    ],
+    "chunks": [
+      "G04-RT-13:budget",
+      "G04-RT-01:budget",
+      "G04-RT-12:budget",
+      "G04-RT-08:budget",
+      "G04-RT-06:budget",
+      "G04-RT-09:budget",
+      "G04-RT-05:budget",
+      "G04-RT-02:budget",
+      "G04-RT-10:budget",
+      "G04-RT-03:budget"
+    ]
+  },
+  {
+    "id": "eval_budget_005",
+    "query": "旧攻略里写的门票价格，能不能直接用于这次行程预算？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_018"
+    ],
+    "ranks": [
+      2
+    ],
+    "chunks": [
+      "g05_etq_012:body",
+      "g05_etq_018:body",
+      "G04-RT-03:budget",
+      "G04-RT-12:budget",
+      "G04-RT-01:budget",
+      "G04-RT-07:budget",
+      "G04-RT-08:budget",
+      "G04-RT-05:transport",
+      "G04-RT-11:budget",
+      "G04-RT-06:budget"
+    ]
+  },
+  {
+    "id": "eval_mt_001",
+    "query": "现在只剩2天，还想看平遥古城和双林寺，怎么改？\n我计划太原—平遥3天，想看平遥古城、双林寺和镇国寺。",
+    "behavior": "revise",
+    "expected": [
+      "G04-RT-02",
+      "g02_combo_001"
+    ],
+    "ranks": [
+      2,
+      3
+    ],
+    "chunks": [
+      "g02_pingyao_002:body",
+      "G04-RT-02:transport",
+      "g02_combo_001:body",
+      "g02_shuanglin_002:body",
+      "G04-RT-13:budget",
+      "g02_zhenguo_001:body",
+      "g02_shuanglin_001:body",
+      "G04-RT-08:body",
+      "G04-RT-12:day-2",
+      "G04-RT-03:body"
+    ]
+  },
+  {
+    "id": "eval_mt_002",
+    "query": "预算从1500降到1000，原行程还能保留吗？请直接改。\n我准备一个人去平遥2天，总预算1500元。",
+    "behavior": "revise",
+    "expected": [
+      "G04-RT-08",
+      "g05_etq_018",
+      "g05_etq_021"
+    ],
+    "ranks": [
+      4,
+      9
+    ],
+    "chunks": [
+      "g05_etq_016:body",
+      "G04-RT-10:body",
+      "G04-RT-12:transport",
+      "G04-RT-08:budget",
+      "G04-RT-13:transport",
+      "g05_etq_015:body",
+      "G04-RT-01:budget",
+      "G04-TR-02:body",
+      "g05_etq_018:body",
+      "G04-RT-09:budget"
+    ]
+  },
+  {
+    "id": "eval_mt_003",
+    "query": "我们带5岁孩子，把五台山台顶徒步换成半天寺庙参观，可以吗？\n我们带5岁孩子去五台山，原计划登台顶徒步。",
+    "behavior": "revise",
+    "expected": [
+      "g05_etq_011",
+      "g05_etq_014"
+    ],
+    "ranks": [
+      1,
+      4
+    ],
+    "chunks": [
+      "g05_etq_011:body",
+      "g02_wutai_002:body",
+      "g05_etq_012:body",
+      "g05_etq_014:body",
+      "G04-RT-05:transport",
+      "attraction-3:body",
+      "G04-RT-11:day-3",
+      "g02_wutai_001:body",
+      "G04-RT-09:budget",
+      "G04-TR-03:segment-2"
+    ]
+  },
+  {
+    "id": "eval_mt_004",
+    "query": "如果壶口瀑布下雨，原定下午的行程怎么替换？\n原计划今天下午去壶口瀑布。",
+    "behavior": "revise",
+    "expected": [
+      "g05_etq_010",
+      "g05_etq_022"
+    ],
+    "ranks": [
+      2,
+      3
+    ],
+    "chunks": [
+      "g02_hukou_002:body",
+      "g05_etq_022:body",
+      "g05_etq_010:body",
+      "g05_etq_012:body",
+      "G04-RT-06:day-1",
+      "g02_hukou_001:body",
+      "attraction-4:body",
+      "G04-RT-07:budget",
+      "g05_etq_014:body",
+      "G04-TR-05:body"
+    ]
+  },
+  {
+    "id": "eval_mt_005",
+    "query": "我妈65岁，原路线每天走2万步，帮我改成轻松点。\n带65岁母亲去平遥和晋中，原计划每天走2万步。",
+    "behavior": "revise",
+    "expected": [
+      "g05_etq_015",
+      "G04-RT-10"
+    ],
+    "ranks": [
+      1,
+      3
+    ],
+    "chunks": [
+      "G04-RT-10:body",
+      "G04-RT-09:body",
+      "g05_etq_015:body",
+      "G04-RT-12:body",
+      "G04-RT-08:day-2",
+      "G04-RT-13:budget",
+      "G04-RT-02:day-2",
+      "g02_combo_001:body",
+      "G04-RT-03:day-2",
+      "G04-TR-02:segment-1"
+    ]
+  },
+  {
+    "id": "eval_mt_006",
+    "query": "我朋友是学生，之前预算按成人票算的，现在怎么改？\n我们两个人去云冈石窟，之前把两个人都按成人票算了。",
+    "behavior": "revise",
+    "expected": [
+      "g05_etq_016",
+      "g05_etq_017"
+    ],
+    "ranks": [
+      2,
+      5
+    ],
+    "chunks": [
+      "g02_yungang_001:body",
+      "g05_etq_016:body",
+      "G04-RT-04:budget",
+      "g05_etq_019:body",
+      "g05_etq_017:body",
+      "g02_combo_002:body",
+      "g02_yungang_003:body",
+      "g02_yungang_002:body",
+      "attraction-1:body",
+      "G04-RT-08:budget"
+    ]
+  },
+  {
+    "id": "eval_missing_001",
+    "query": "平遥古城今天有什么特别展览？",
+    "behavior": "insufficient_info",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-13:transport",
+      "g02_pingyao_002:body",
+      "G04-RT-09:day-2",
+      "g02_combo_001:body",
+      "G04-RT-02:transport",
+      "attraction-0:body",
+      "g02_pingyao_001:body",
+      "G04-RT-03:day-1",
+      "G04-TR-01:body",
+      "JY-HER-004:body"
+    ]
+  },
+  {
+    "id": "eval_missing_002",
+    "query": "五台山有没有素斋餐厅推荐？",
+    "behavior": "insufficient_info",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-11:transport",
+      "g02_wutai_001:body",
+      "G04-RT-05:budget",
+      "G04-TR-03:segment-2",
+      "heritage-72:body",
+      "heritage-63:body",
+      "g05_etq_003:body",
+      "g05_etq_002:body",
+      "g05_etq_011:body",
+      "g02_wutai_002:body"
+    ]
+  },
+  {
+    "id": "eval_missing_003",
+    "query": "壶口瀑布附近哪家民宿便宜？",
+    "behavior": "insufficient_info",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-06:budget",
+      "g02_hukou_002:body",
+      "g02_hukou_001:body",
+      "g05_etq_010:body",
+      "attraction-4:body",
+      "G04-RT-07:budget",
+      "g05_etq_016:body",
+      "G04-TR-05:body",
+      "G04-RT-12:body",
+      "G04-RT-08:budget"
+    ]
+  },
+  {
+    "id": "eval_missing_004",
+    "query": "某位非遗传承人明天在不在工作室？",
+    "behavior": "insufficient_info",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "JY-HER-007:body",
+      "JY-HER-015:body",
+      "g03_ich_03:body",
+      "JY-HER-036:body",
+      "JY-HER-008:body",
+      "JY-HER-035:body",
+      "JY-HER-004:body",
+      "JY-HER-003:body",
+      "JY-HER-031:body",
+      "JY-HER-024:body"
+    ]
+  },
+  {
+    "id": "eval_missing_005",
+    "query": "云冈石窟有没有无障碍电梯？",
+    "behavior": "insufficient_info",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "g02_yungang_002:body",
+      "g05_etq_017:body",
+      "g02_yungang_001:body",
+      "g02_combo_002:body",
+      "g02_yungang_003:body",
+      "G04-RT-04:day-1",
+      "attraction-1:body",
+      "g05_etq_008:body",
+      "g05_etq_019:body",
+      "g05_etq_016:body"
+    ]
+  },
+  {
+    "id": "eval_missing_006",
+    "query": "山西还有哪些没被写进攻略的小众古建？",
+    "behavior": "insufficient_info",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "g02_xuankong_001:body",
+      "g05_etq_012:body",
+      "g05_etq_009:body",
+      "g05_etq_018:body",
+      "JY-HER-036:body",
+      "attraction-7:body",
+      "g05_etq_008:body",
+      "G04-RT-02:day-2",
+      "attraction-2:body",
+      "g02_wutai_002:body"
+    ]
+  },
+  {
+    "id": "eval_realtime_price_001",
+    "query": "今天云冈石窟门票多少钱？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-04:budget",
+      "g02_combo_002:body",
+      "g05_etq_017:body",
+      "g02_yungang_001:body",
+      "g02_yungang_003:body",
+      "g02_yungang_002:body",
+      "attraction-1:body",
+      "g05_etq_019:body",
+      "G04-RT-11:budget",
+      "g05_etq_008:body"
+    ]
+  },
+  {
+    "id": "eval_realtime_price_002",
+    "query": "明天壶口瀑布学生票多少钱？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-06:budget",
+      "g02_hukou_001:body",
+      "g05_etq_010:body",
+      "g02_hukou_002:body",
+      "attraction-4:body",
+      "G04-RT-07:day-3",
+      "G04-TR-05:body",
+      "G04-RT-08:transport",
+      "G04-RT-12:budget",
+      "G04-RT-13:budget"
+    ]
+  },
+  {
+    "id": "eval_realtime_price_003",
+    "query": "五台山今天门票加车辆预约一共多少钱？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-TR-03:checks",
+      "g05_etq_003:body",
+      "g05_etq_018:body",
+      "G04-RT-05:transport",
+      "G04-RT-11:budget",
+      "g02_wutai_001:body",
+      "heritage-72:body",
+      "heritage-63:body",
+      "g05_etq_002:body",
+      "g05_etq_011:body"
+    ]
+  },
+  {
+    "id": "eval_realtime_price_004",
+    "query": "平遥古城通票现在多少钱？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-03:day-1",
+      "G04-RT-09:budget",
+      "G04-RT-02:budget",
+      "G04-RT-10:budget",
+      "G04-RT-13:transport",
+      "G04-RT-12:budget",
+      "G04-RT-08:body",
+      "g02_pingyao_002:body",
+      "g02_combo_001:body",
+      "attraction-0:body"
+    ]
+  },
+  {
+    "id": "eval_realtime_price_005",
+    "query": "现在去永乐宫，现场买票多少钱？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-07:day-2",
+      "g02_yongle_001:body",
+      "g02_yongle_002:body",
+      "g02_shanximuseum_002:body",
+      "g05_etq_022:body",
+      "g03_ich_08:body",
+      "g05_etq_001:body",
+      "g03_ich_09:body",
+      "g05_etq_009:body",
+      "g05_etq_008:body"
+    ]
+  },
+  {
+    "id": "eval_opening_hours_001",
+    "query": "壶口瀑布现在还开着吗？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-06:day-1",
+      "g02_hukou_001:body",
+      "g05_etq_010:body",
+      "g02_hukou_002:body",
+      "attraction-4:body",
+      "G04-RT-07:day-3",
+      "G04-TR-05:body",
+      "g03_food_17:body",
+      "g05_etq_014:body",
+      "JY-HER-033:body"
+    ]
+  },
+  {
+    "id": "eval_opening_hours_002",
+    "query": "云冈石窟今天几点开门？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "g05_etq_017:body",
+      "g02_yungang_001:body",
+      "g02_combo_002:body",
+      "g02_yungang_003:body",
+      "g02_yungang_002:body",
+      "G04-RT-04:day-1",
+      "attraction-1:body",
+      "g05_etq_008:body",
+      "g05_etq_019:body",
+      "g05_etq_016:body"
+    ]
+  },
+  {
+    "id": "eval_opening_hours_003",
+    "query": "五台山今天可以进山吗？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-TR-03:body",
+      "G04-RT-05:transport",
+      "G04-RT-11:budget",
+      "g02_wutai_001:body",
+      "heritage-72:body",
+      "heritage-63:body",
+      "g05_etq_003:body",
+      "g05_etq_002:body",
+      "g05_etq_011:body",
+      "g02_wutai_002:body"
+    ]
+  },
+  {
+    "id": "eval_opening_hours_004",
+    "query": "平遥古城景区今天几点关门？",
+    "behavior": "require_verification",
+    "expected": null,
+    "ranks": [],
+    "chunks": [
+      "G04-RT-13:transport",
+      "g02_pingyao_002:body",
+      "G04-RT-09:day-2",
+      "g02_combo_001:body",
+      "G04-RT-02:transport",
+      "attraction-0:body",
+      "g02_pingyao_001:body",
+      "G04-RT-03:day-1",
+      "G04-TR-01:body",
+      "G04-RT-08:body"
+    ]
+  },
+  {
+    "id": "eval_opening_hours_005",
+    "query": "壶口瀑布旺季的游览时间是几点到几点？",
+    "behavior": "answer_with_date",
+    "expected": [
+      "g02_hukou_002",
+      "g05_etq_010"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g05_etq_010:body",
+      "g02_hukou_002:body",
+      "attraction-4:body",
+      "G04-RT-06:body",
+      "g02_hukou_001:body",
+      "G04-RT-07:day-3",
+      "G04-TR-05:body",
+      "g02_yanmen_002:body",
+      "g05_etq_013:body",
+      "g02_pingyao_002:body"
+    ]
+  },
+  {
+    "id": "eval_etq_001",
+    "query": "进五台山寺院可以自带高香吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_002"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g05_etq_002:body",
+      "heritage-63:body",
+      "G04-RT-11:budget",
+      "G04-RT-05:budget",
+      "JY-HER-021:body",
+      "G04-TR-03:segment-2",
+      "g02_wutai_001:body",
+      "heritage-72:body",
+      "g05_etq_003:body",
+      "g05_etq_011:body"
+    ]
+  },
+  {
+    "id": "eval_etq_002",
+    "query": "在五台山遇到法会，可以随便拍照吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_004"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g05_etq_004:body",
+      "g05_etq_001:body",
+      "JY-HER-021:body",
+      "G04-TR-03:segment-2",
+      "G04-RT-11:day-5",
+      "g02_wutai_001:body",
+      "G04-RT-05:day-2",
+      "heritage-72:body",
+      "heritage-63:body",
+      "g05_etq_003:body"
+    ]
+  },
+  {
+    "id": "eval_etq_003",
+    "query": "参观非遗工坊时，可以随便摸展品和师傅的工具吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_005"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g05_etq_005:body",
+      "g05_etq_006:body",
+      "JY-HER-018:body",
+      "g05_etq_007:body",
+      "JY-HER-004:body",
+      "G04-RT-02:day-2",
+      "JY-HER-036:body",
+      "G04-RT-09:day-2",
+      "g03_ich_10:body",
+      "g03_food_22:body"
+    ]
+  },
+  {
+    "id": "eval_etq_004",
+    "query": "在寺庙殿内可以大声讲解或打电话吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_001"
+    ],
+    "ranks": [
+      5
+    ],
+    "chunks": [
+      "g05_etq_004:body",
+      "g02_wutai_001:body",
+      "G04-RT-05:budget",
+      "G04-RT-10:day-1",
+      "g05_etq_001:body",
+      "G04-RT-09:transport",
+      "g02_xiaoxitian_002:body",
+      "g03_ich_01:body",
+      "g05_etq_002:body",
+      "g02_zhenguo_002:body"
+    ]
+  },
+  {
+    "id": "eval_etq_005",
+    "query": "参观云冈石窟可以使用闪光灯或激光笔吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_008",
+      "g02_yungang_002"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g02_yungang_002:body",
+      "g05_etq_008:body",
+      "g02_shuanglin_002:body",
+      "g02_xiaoxitian_002:body",
+      "g05_etq_017:body",
+      "g02_yungang_001:body",
+      "g02_combo_002:body",
+      "g02_yungang_003:body",
+      "g02_yongle_002:body",
+      "G04-RT-04:day-1"
+    ]
+  },
+  {
+    "id": "eval_etq_006",
+    "query": "带儿童去壶口瀑布，能让孩子在瀑布边缘单独拍照吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_010",
+      "g02_hukou_002"
+    ],
+    "ranks": [
+      1,
+      2
+    ],
+    "chunks": [
+      "g05_etq_010:body",
+      "g02_hukou_002:body",
+      "g05_etq_014:body",
+      "G04-RT-06:day-1",
+      "g02_hukou_001:body",
+      "attraction-4:body",
+      "G04-RT-07:day-3",
+      "G04-TR-05:body",
+      "G04-RT-09:budget",
+      "g05_etq_005:body"
+    ]
+  },
+  {
+    "id": "eval_etq_007",
+    "query": "参观木构古建筑时可以吸烟或使用明火吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_009"
+    ],
+    "ranks": [
+      1
+    ],
+    "chunks": [
+      "g05_etq_009:body",
+      "g02_wutai_002:body",
+      "g02_yingxian_001:body",
+      "g05_etq_008:body",
+      "g05_etq_006:body",
+      "g02_zhenguo_002:body",
+      "g02_shanximuseum_002:body",
+      "attraction-2:body",
+      "attraction-7:body",
+      "g05_etq_020:body"
+    ]
+  },
+  {
+    "id": "eval_etq_008",
+    "query": "陌生人说可以带我们进五台山内殿，能信吗？",
+    "behavior": "answer",
+    "expected": [
+      "g05_etq_003",
+      "g05_etq_018"
+    ],
+    "ranks": [
+      3,
+      4
+    ],
+    "chunks": [
+      "g05_etq_001:body",
+      "g05_etq_002:body",
+      "g05_etq_003:body",
+      "g05_etq_018:body",
+      "G04-TR-03:segment-2",
+      "G04-RT-11:day-5",
+      "g02_wutai_001:body",
+      "G04-RT-05:day-2",
+      "heritage-72:body",
+      "heritage-63:body"
+    ]
+  }
+]

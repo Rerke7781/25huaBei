@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import os
@@ -213,7 +214,7 @@ async def plan(req: PlanRequest): return await deepseek_plan(req, local_plan(req
 async def chat(req: ChatRequest):
     item = next((x for x in HERITAGE if x["id"] == req.heritage_id), None)
     context = json.dumps(item, ensure_ascii=False) if item else json.dumps(HERITAGE, ensure_ascii=False)
-    hits = search(dialogue_query(req.message, req.history), 5)
+    hits = await asyncio.to_thread(search, dialogue_query(req.message, req.history), 5)
     # Do not let an earlier place name alone trigger an offline answer.
     terms = set(tokens(req.message)) - {"什么", "哪些", "可以", "怎么", "是否", "山西"}
     direct = [h for h in hits if h["title"] in req.message or

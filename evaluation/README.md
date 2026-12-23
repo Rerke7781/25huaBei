@@ -4,8 +4,11 @@
 
 ```powershell
 conda activate jinyou
-python data/build_rag_db.py
-python evaluation/evaluate.py
+python -m rag.model
+python -m rag.build
+python evaluation/evaluate.py --mode bm25
+python evaluation/evaluate.py --mode vector
+python evaluation/evaluate.py --mode hybrid
 ```
 
 ## 语料与切分
@@ -35,3 +38,13 @@ python evaluation/evaluate.py
 评测前按题意、来源线索和正文手工选定代表性证据，非官方穷举标注。开放题允许部分支持，例如预算排除项选取有逐项明细的 G04-RT-08。按父文档 ID 判分。Recall@K 是每题前 K 篇命中的标注文档数除以该题标注文档数，再取宏平均。Hit@K 是至少命中一篇的题目占比。MRR@10 是首篇相关文档排名倒数的均值，前十未命中记零。命中父文档不保证返回块包含完整答案。
 
 基线运行后针对年龄、步行、天气及预算表达增加了查询扩展并调整停用词。两轮使用相同标注。结果属于同题集调优评测，多轮只有 6 题，且题目集中于少数景区，不能直接推断线上表现或模型回答准确率。
+
+## 向量与混合检索对照
+
+[BM25](report_bm25.md) · [纯向量](report_vector.md) · [混合](report.md)
+
+同一批问题、同一套父文档标注。评测开启严格模式，向量异常会终止运行。baseline.md 记录的是更早的关键词扩展前结果。对比当前 BM25 请使用 report_bm25.md。
+
+文档输入是标题与块正文，查询使用 BGE 中文检索提示。取 CLS 向量并归一化，每块 512 个 float32，存于 SQLite embeddings 表。用余弦相似度全量扫描。无关键词通道时采用 0.47 门槛，混合模式已有词项候选时放宽到 0.38。门槛是经验值，两种模式的对比包含门槛差异。混合模式对两路前 60 个块按加权倒数排名融合，BM25 权重 1.5，向量权重 1，每路按权重除以（4 + 从 1 开始的排名）累加。融合后按父文档去重。
+
+混合检索提升了首条命中和整体前三召回，整体前五召回持平。多轮 6 题的 Recall@3 从 66.67% 降至 58.33%，整体 Recall@10 从 96.97% 降至 96.21%。这是同题集回归结果，未使用独立留出集。

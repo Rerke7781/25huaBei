@@ -9,3 +9,6 @@ langchain-core>=0.3.25,<0.4
 langchain-openai>=0.2.14,<0.3
 pycryptodome==3.23.0
 qrcode[pil]==8.2
+numpy>=1.26,<2.3
+onnxruntime==1.22.1
+tokenizers==0.21.4

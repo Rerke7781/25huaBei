@@ -3,13 +3,23 @@ from pathlib import Path
 import subprocess
 import zipfile
 
+from rag.config import FILES, MODEL_DIR
+from rag.model import valid
+
 root = Path(__file__).resolve().parent
 output = root / 'dist' / 'JinYi-Travel.zip'
 output.parent.mkdir(exist_ok=True)
-files = ['README.md','test_portal.py','test_travel.py','test_services.py','.env.example','requirements.txt','start_services.bat',
+files = ['README.md','test_rag.py','test_portal.py','test_travel.py','test_services.py','.env.example','requirements.txt','start_services.bat',
          'main.py','heritage_api.py','local_mcp.py','parent_guard.cjs','mcp_config.json',
          'mcp_tools.py','rag_store.py','platform_services.py','regional_data.py','itinerary.py',
          'data/build_rag_db.py','data/heritage.jsonl','package.json','package-lock.json']
+for name, digest in FILES.items():
+    path = MODEL_DIR / Path(name).name
+    if not valid(path, digest):
+        raise RuntimeError("Run python -m rag.model before packaging")
+    files.append(path.relative_to(root).as_posix())
+files.extend(path.relative_to(root).as_posix() for path in (root / "rag").glob("*.py"))
+files.append("rag/BGE-LICENSE")
 node = Path(subprocess.check_output(['node','-p','process.execPath'],text=True).strip())
 license_path = output.parent / 'NODE-LICENSE'
 with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:

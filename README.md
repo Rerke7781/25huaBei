@@ -3,7 +3,8 @@
 在本机双击 start_services.bat 即可启动并重建知识库。脚本默认 Anaconda 安装在用户目录下的 anaconda3。手动启动时，在 Anaconda Prompt 进入项目目录，依次执行
 
     conda activate jinyou
-    python data/build_rag_db.py
+    python -m rag.model
+    python -m rag.build
     python main.py
 
 首次在新电脑上部署时，先用 conda create -n jinyou python=3.11 pip -y 创建环境，激活后执行 python -m pip install -r requirements.txt。
@@ -29,7 +30,7 @@
 
 [国务院第八批国保名单](https://www.gov.cn/zhengce/content/2019-10/16/content_5440577.htm) 中按山西省筛选的五列主表记录保存在 data/heritage.jsonl。运行 python data/build_rag_db.py --refresh 重新下载并更新快照。默认离线构建，合并前端 shanxi-attractions.js 的景点资料，排除旧门票与开放时间。国保名录不代表对外开放。
 
-独立 SQLite 文件 data/jinyou_knowledge.sqlite3 不纳入 Git。rag_store.py 使用 SQLite FTS5 和 BM25 检索，最多五篇送入聊天模型。详见[五组补充资料的建库和检索评测](evaluation/README.md)。模型不可用时展示原始资料及来源。路线历史仍在浏览器本地。运行 python -m unittest 验证检索及模拟模型调用。
+独立 SQLite 文件 data/jinyou_knowledge.sqlite3 不纳入 Git。默认使用 BM25 和 BGE 中文向量混合检索，最多五篇送入聊天模型。详见[五组补充资料的建库和检索评测](evaluation/README.md)。模型不可用时展示原始资料及来源。路线历史仍在浏览器本地。运行 python -m unittest 验证检索及模拟模型调用。
 
 ## 新版网页
 
@@ -46,3 +47,21 @@ heritage_api.py 负责非遗业务，regional_data.py 保存文旅候选，platf
 POST /api/plan/conversation 接收 message、budget 和上一轮 preferences。目的地与天数齐全后生成攻略；缺少信息或跨区域天数不足时返回追问和快捷回复。插问景点知识保留当前攻略。下载攻略可保存含导航链接的 UTF-8 文本。模型可用时辅助提取需求，离线按内置地点、别名和关键词匹配。按区域、天数与节奏排程，优先保留点名的项目，已知项目费用超支时提示。价格为参考，未计交通及未核实项目。原 /api/plan 保留兼容。
 
 ?????????????? 1000 ?????????????????????????????????????????????????????????????????????????????????????????
+
+## 知识库维护
+
+Windows 发行包包含 [BGE-small-zh-v1.5 的量化 ONNX 版](https://huggingface.co/Xenova/bge-small-zh-v1.5)，[原模型](https://huggingface.co/BAAI/bge-small-zh-v1.5)使用 [MIT 许可](rag/BGE-LICENSE)。源码首次启动会尝试从 Hugging Face 下载约 24 MB 的模型和分词器，失败后尝试 hf-mirror.com，文件通过 SHA-256 校验才会使用。模型和数据库均不提交 Git。打包前执行 python -m rag.model。向量推理在本地 CPU 完成，无需另启服务，在线问答仍可能把检索到的资料发送至配置的模型。
+
+|修改目标|文件|
+|---|---|
+|路径、模型版本、维度|rag/config.py|
+|模型下载与校验、ONNX 推理|rag/model.py、rag/encoder.py|
+|数据导入、语义分块、事务建库|rag/corpus.py、rag/build.py|
+|中文词项、查询扩展、BM25|rag/lexical.py|
+|增量向量索引和余弦检索|rag/vectors.py|
+|融合、去重与回退|rag/retrieval.py|
+|来源说明和原接口兼容|rag/presentation.py、rag_store.py|
+
+修改 data/supplement 后执行 python -m rag.build。每次重建全文索引，仅为新增或标题、正文、索引版本变化的块重新编码，同时移除已删除块。更换编码策略时同步更新 INDEX_VERSION。模型准备或向量建库失败时，启动脚本会改用 python -m rag.build --lexical-only，清空向量表并继续提供关键词检索。修复后重新启动即可恢复。
+
+GET /api/knowledge/search 支持参数 q、limit（1 至 10）和 mode（hybrid、bm25、vector）。响应 mode 表示实际使用的模式。默认 hybrid 遇到向量服务异常会返回 bm25，显式 vector 遇到异常返回 503。可用 python -m unittest test_rag 测试索引和接口。
