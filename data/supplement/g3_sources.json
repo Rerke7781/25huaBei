@@ -1,2723 +1,1362 @@
 {
-
   "group": "group_03_food_and_experience",
-
   "generated_at": "2026-12-23",
-
   "collected_at": "2026-12-23",
-
   "source_count": 82,
-
   "credibility_definition": {
-
     "A": "政府/文旅局公开文件、国家级非遗名录、地方标准（可直接引用）",
-
     "B": "老字号企业官网、正式媒体（可引用，价格与营业信息需再核）",
-
     "C": "电商/OTA价格页、游客实测（仅作参考价，不单独作为事实依据）"
-
   },
-
   "sources": [
-
     {
-
       "source_id": "src_03_001",
-
       "name": "牛羊肉烹制技艺（冠云平遥牛肉传统加工技艺）",
-
       "url": "https://www.ihchina.cn/project_details/14662/",
-
       "publisher": "中国非物质文化遗产网·数字博物馆",
-
       "type": "非遗官方名录",
-
       "credibility": "A",
-
       "published_at": "2008",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F01"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_01"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_002",
-
       "name": "「中餐」申遗成功 平遥牛肉、太谷饼两项晋中技艺入选",
-
       "url": "https://www.sxjz.gov.cn/xwzx/bssz/content_587799",
-
       "publisher": "晋中市人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-12-08",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F01",
-
         "F02"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_01",
-
         "g03_food_02"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_003",
-
       "name": "冠云平遥牛肉列入「中餐」非遗名录",
-
       "url": "http://www.pingyao.gov.cn/xwzx/zhxw/content_190659",
-
       "publisher": "平遥县人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-12-04",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F01",
-
         "E05"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_01",
-
         "g03_ich_05"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_004",
-
       "name": "冠云平遥牛肉官方旗舰店促销价格页",
-
       "url": "https://mobile-phone.taobao.com/chanpin/8d2e873938e791a187112608b4d73235b0ba5b37c4ae9613f95595fca2c8bb06cd5983527fc11af04cb2046e6884ea07.html",
-
       "publisher": "淘宝",
-
       "type": "平台价格页",
-
       "credibility": "C",
-
       "published_at": "2026-12-22",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F01"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_01"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_005",
-
       "name": "山西太谷饼旗舰店价格页",
-
       "url": "https://mobile-phone.taobao.com/chanpin/3e035bd46127af918377f3b72a506ee0fea84311bda2ff469403bf694333e135.html",
-
       "publisher": "淘宝",
-
       "type": "平台价格页",
-
       "credibility": "C",
-
       "published_at": "2026-12-21",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F02"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_02"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_006",
-
       "name": "面食里的中国非遗 央视综合频道推介太原刀削面",
-
       "url": "https://taiyuan.gov.cn/zwyw/20250129/30193442.html",
-
       "publisher": "太原市人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2025-01-29",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F03"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_03",
-
         "g03_food_23"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_007",
-
       "name": "山西刀削面制作规范 DB14/T 1213—2016",
-
       "url": "https://scjgj.shanxi.gov.cn/gzzt/bzgl/dfbzcx/202110/P020240328547903884130.pdf",
-
       "publisher": "山西省市场监督管理局",
-
       "type": "地方标准",
-
       "credibility": "A",
-
       "published_at": "2016-06-30",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F03"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_03"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_008",
-
       "name": "晋享美味｜送你一份「大同刀削面攻略」",
-
       "url": "http://m.toutiao.com/group/7175452635489944121/",
-
       "publisher": "山西新闻网（今日头条号）",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2022-12-10",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F03"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_03"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_009",
-
       "name": "商市脉动｜你好，太原钟楼街——百年老街的双面剧本",
-
       "url": "http://news.qq.com/rain/a/20260915A0C4SE00",
-
       "publisher": "太原市迎泽区委宣传部（腾讯新闻）",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-09-15",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F03"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_03"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_010",
-
       "name": "山西莜面栲栳栳制作规范 DB14/T 1873—2019",
-
       "url": "https://scjgj.shanxi.gov.cn/gzzt/bzgl/dfbzcx/202110/P020211023807042730100.pdf",
-
       "publisher": "山西省市场监督管理局",
-
       "type": "地方标准",
-
       "credibility": "A",
-
       "published_at": "2019-06-25",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F04"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_04"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_011",
-
       "name": "非遗太原㉗｜转盘剔尖与莜面栲栳栳：麦香承古拓新境",
-
       "url": "https://wlj.taiyuan.gov.cn/wlzx1/20250819/30248325.html",
-
       "publisher": "太原市文化和旅游局",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2025-08-19",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F04",
-
         "F14"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_04",
-
         "g03_food_14"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_012",
-
       "name": "莜面栲栳栳｜搓出一窝山西味儿",
-
       "url": "http://www.pingyao.gov.cn/zwgk/bmxxgkml/zfbm1/42whhlyj/fdzdgknr39/whlyjzdgz42whhlyj/whlyjczgc42whhlyj/content_125471",
-
       "publisher": "平遥县人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2025-06-10",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F04"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_04"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_013",
-
       "name": "太原过油肉",
-
       "url": "https://www.shanxi.gov.cn/zjsx/sxfg/mstc/202007/t20200724_6046814.shtml",
-
       "publisher": "山西省人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2021-01-18",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F05"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_05"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_014",
-
       "name": "传统过油肉是个啥滋味",
-
       "url": "http://www.xzrbw.cn/info/1287/273788.htm",
-
       "publisher": "忻州日报",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2021-11-12",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F05"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_05"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_015",
-
       "name": "山西菜上不得台面？过油肉第一个不服",
-
       "url": "https://www.thepaper.cn/newsDetail_forward_21973419",
-
       "publisher": "澎湃新闻",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2023-02-21",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F05"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_05"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_016",
-
       "name": "晋阳饭店：「回忆里飘香」的老字号",
-
       "url": "http://news.qq.com/rain/a/20200926A08GTI00",
-
       "publisher": "腾讯新闻",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2020-09-26",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F05"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_05"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_017",
-
       "name": "非遗美食之山西——定襄蒸肉",
-
       "url": "http://m.toutiao.com/group/7683912418717237823/",
-
       "publisher": "美食地图君（今日头条）",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-09-10",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F06"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_06"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_018",
-
       "name": "烟火藏韵 食脉传情",
-
       "url": "http://szb.xzrbw.com/app_xzwb/2026-07/15/content_9916768.html",
-
       "publisher": "忻州日报",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-07-15",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F06"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_06"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_019",
-
       "name": "定襄蒸肉",
-
       "url": "http://www.sxswhg.com/index.php?s=/Mobile/Show/index/cid/13/id/1035.html",
-
       "publisher": "山西省文化馆",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2021-10-06",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F06"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_06"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_020",
-
       "name": "【文化中国行 我在山西过大年】年意绵长 尽享古都味道",
-
       "url": "https://www.dt.gov.cn/dtszf/sxyw/202502/79b879f7c31b40fe96daf311df4f006d.shtml",
-
       "publisher": "大同市人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2025-02-04",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F07",
-
         "E12"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_07",
-
         "g03_ich_12"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_021",
-
       "name": "烧麦 大同人的豪华早餐",
-
       "url": "http://m.toutiao.com/group/7437309295558967860/",
-
       "publisher": "大同市文化和旅游局（今日头条号）",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2024-11-15",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F07"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_07"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_022",
-
       "name": "表里山河晋善晋美 古稀老汉再游山西（凤临阁实测账单）",
-
       "url": "https://www.meipian.cn/5pdxhc0a",
-
       "publisher": "美篇",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-09-14",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F07",
-
         "E12"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_07",
-
         "g03_ich_12"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_023",
-
       "name": "千锤百錾 巧手生花（国家级非遗大同铜器制作技艺代表性传承人李安民）",
-
       "url": "https://www.hubpd.com/detail/index.html?contentId=576460752309077180",
-
       "publisher": "人民日报·全国党媒信息公共平台",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-08-27",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F08"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_08"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_024",
-
       "name": "大同铜器：匠心独运 锤艺回响",
-
       "url": "http://sx.people.com.cn/n2/2026/0831/c189153-41682535.html",
-
       "publisher": "人民网山西频道",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-08-31",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F08"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_08"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_025",
-
       "name": "寻味大同｜被慈禧太后改过名的大同美味（什锦火锅13种食材）",
-
       "url": "http://m.toutiao.com/group/6821321032196948483/",
-
       "publisher": "大同日报",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2020-04-30",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F08"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_08"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_026",
-
       "name": "紫泥369粗粮季四牌楼店消费笔记",
-
       "url": "https://m.ctrip.com/webapp/you/community/detail?articleId=307344549",
-
       "publisher": "携程",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-05-14",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F08"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_08"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_027",
-
       "name": "芃芃黍粟化美馔 沃野流金兴产业",
-
       "url": "https://dt.gov.cn/dtszf/bmdt/202611/810cdd1afb9542da8a5f04ed5fdeff1c.shtml",
-
       "publisher": "大同市人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-11-21",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F09",
-
         "F13"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_09",
-
         "g03_food_13"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_028",
-
       "name": "跟着《黑神话：悟空》吃山西",
-
       "url": "https://www.thepaper.cn/newsDetail_forward_28480738",
-
       "publisher": "澎湃新闻",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2024-08-28",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F09",
-
         "F21"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_09",
-
         "g03_food_21"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_029",
-
       "name": "非遗太原㉖｜鼓楼羊杂割制作技艺：晨锅沸起盛温情",
-
       "url": "http://4g.tynews.com.cn/system/2025/08/18/030919774.shtml",
-
       "publisher": "太原新闻网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2025-08-18",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F10"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_10"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_030",
-
       "name": "山西太原的著名美食，每天几乎都要排队，还是当地非物质文化遗产",
-
       "url": "http://news.qq.com/rain/a/20261129A09FR300",
-
       "publisher": "腾讯新闻",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-11-29",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F10"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_10"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_031",
-
       "name": "「石头汉」羊汤馆：古法传承 晋源味道（含菜单价格）",
-
       "url": "https://www.tylyhy.cn/wenlvzixun/XW834019513400.html",
-
       "publisher": "太原市文化和旅游局",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2024-10-18",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F10"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_10"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_032",
-
       "name": "晋祠牺汤：飘香三千年，一汤暖秋冬",
-
       "url": "https://finance.sina.com.cn/wm/2026-09-24/doc-inisxxkv4946324.shtml",
-
       "publisher": "新浪财经（晋源发布）",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-09-24",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F10"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_10"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_033",
-
       "name": "一碗清汤臊子面背后的匠心：简单食材精工细作成就汤鲜味醇",
-
       "url": "https://www.chinanews.com.cn/sh/2022/10-10/9870182.shtml",
-
       "publisher": "中国新闻网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2022-10-10",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F11"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_11"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_034",
-
       "name": "临汾洪亮哨子面：汤鲜味醇 暖心养胃",
-
       "url": "http://epaper.tyrbw.com/tywb/H5/html5/2024-09/24/content_230_185483.htm",
-
       "publisher": "太原晚报",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2024-09-24",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F11"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_11"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_035",
-
       "name": "臊子面团体标准（面条/菜码/臊子制作参数）",
-
       "url": "https://www.ttbz.org.cn/upload/file/20220519/6378857222579628245395165.pdf",
-
       "publisher": "全国团体标准信息平台",
-
       "type": "地方标准",
-
       "credibility": "A",
-
       "published_at": "2022-05-19",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F11"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_11"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_036",
-
       "name": "古韵山西的亮丽名片——东湖醋园的传承与创新",
-
       "url": "https://wlj.taiyuan.gov.cn/wlzx1/20250527/30221744.html",
-
       "publisher": "太原市文化和旅游局",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2025-05-27",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F12",
-
         "E01"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_12",
-
         "g03_ich_01"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_037",
-
       "name": "【4A】太原市东湖醋园旅游区",
-
       "url": "https://www.shanxi.gov.cn/zjsx/sxfg/ajjq/202209/t20220915_7108772.shtml",
-
       "publisher": "山西省人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2022-09-15",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F12"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_12"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_038",
-
       "name": "东湖醋园：一座还在酿醋的博物馆",
-
       "url": "http://m.toutiao.com/group/7719805485423084032/",
-
       "publisher": "今日头条",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-12-21",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F12"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_12"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_039",
-
       "name": "中国面食第一大省，究竟吃了多少碳水炸弹",
-
       "url": "http://m.toutiao.com/group/7137254502796673548/",
-
       "publisher": "太原文旅（今日头条号）",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2022-08-29",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F13"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_13"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_040",
-
       "name": "石家庄、太原、大同、呼和浩特游美食记录（卫家剔尖实测）",
-
       "url": "https://www.meipian.cn/5r6ezn8l",
-
       "publisher": "美篇",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-11-20",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F14"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_14"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_041",
-
       "name": "40元一碗的「漂亮面」，把「体面感」做进日常消费里",
-
       "url": "https://36kr.com/p/4056654404360065",
-
       "publisher": "36氪",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-11-05",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F14"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_14"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_042",
-
       "name": "传统面食制作技艺（抿尖面和猫耳朵制作技艺）",
-
       "url": "https://www.ihchina.cn/art/detail/id/14643.html",
-
       "publisher": "中国非物质文化遗产网·数字博物馆",
-
       "type": "非遗官方名录",
-
       "credibility": "A",
-
       "published_at": "2008",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F15",
-
         "F16"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_15",
-
         "g03_food_16",
-
         "g03_food_23"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_043",
-
       "name": "非遗太原⑮｜抿尖面和猫耳朵制作技艺：一推一捻巧塑形",
-
       "url": "http://4g.tynews.com.cn/system/2025/08/01/030913637.shtml",
-
       "publisher": "太原新闻网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2025-08-01",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F15"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_15"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_044",
-
       "name": "锦绣太原-非遗云展(4)｜抿尖面和猫耳朵制作技艺",
-
       "url": "https://www.163.com/dy/article/HP0330AC0552FDTY.html",
-
       "publisher": "太原市文化和旅游局（网易号）",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2022-12-19",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F16"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_16"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_045",
-
       "name": "平遥美食｜碗脱子（含董氏后人制作配比）",
-
       "url": "http://www.pingyao.gov.cn/zwgk/bmxxgkml/zfbm1/42whhlyj/fdzdgknr39/whlyjzdgz42whhlyj/whlyjczgc42whhlyj/content_144601",
-
       "publisher": "平遥县人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-01-11",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F17"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_17"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_046",
-
       "name": "在太原吃了三天，我才知道刀削面只是这座城的门面（碗托实测）",
-
       "url": "https://www.sohu.com/a/1100085324_121285248",
-
       "publisher": "搜狐",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-11-11",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F17",
-
         "F18"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_17",
-
         "g03_food_18"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_047",
-
       "name": "从傅山药膳到街巷早餐 太原头脑的冬日晨味",
-
       "url": "http://www.chinanews.com.cn/sh/2026/12-15/10749216.shtml",
-
       "publisher": "中国新闻网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-12-15",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F18",
-
         "E11"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_18",
-
         "g03_ich_11"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_048",
-
       "name": "太原美食地图册（头脑25元/碗）",
-
       "url": "https://club.autohome.com.cn/bbs/thread/3aec738934bf50a5/115769710-1.html",
-
       "publisher": "汽车之家论坛",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-08-04",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F18",
-
         "E11"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_18",
-
         "g03_ich_11"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_049",
-
       "name": "老字号新观察③｜六味斋：酱肉工坊到工业旅游标杆的蜕变",
-
       "url": "https://www.shanxi.gov.cn/zjsx/rwsj/gzlfz/202505/t20250528_9844272.shtml",
-
       "publisher": "山西省人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2025-05-28",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F19",
-
         "E02"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_19",
-
         "g03_ich_02"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_050",
-
       "name": "「中餐」入选联合国教科文组织人类非物质文化遗产代表作名录",
-
       "url": "https://news.cctv.com/2026/12/04/ARTIhKYCkjKRLPc3BMsBX9aX261204.shtml",
-
       "publisher": "央视新闻",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-12-04",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F19"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_19"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_051",
-
       "name": "六味斋：百年酱香 一味传世（含历史与工艺）",
-
       "url": "http://epaper.tyrbw.com/tywb/html/2025-04/11/content_232_206005.htm",
-
       "publisher": "太原晚报",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2025-04-11",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F19"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_19"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_052",
-
       "name": "六味斋酱肉官方旗舰店价格页",
-
       "url": "https://mobile-phone.taobao.com/chanpin/fd8b06b714785c008842d61c96a2d25deaeecdd2adb3e5f47e2e6c4573c624be5890b15a841861098eaab2769a44b437.html",
-
       "publisher": "淘宝",
-
       "type": "平台价格页",
-
       "credibility": "C",
-
       "published_at": "2026-12-22",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F19"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_19"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_053",
-
       "name": "浑源：一城观千年 文脉自绵延（凉粉2011年列入省级非遗）",
-
       "url": "https://www.shanxi.gov.cn/zjsx/sxfg/cysx/202606/t20260605_10140607.shtml",
-
       "publisher": "山西省人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-06-05",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F20"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_20"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_054",
-
       "name": "浑源凉粉 DB14/T 1877—2019",
-
       "url": "https://scjgj.shanxi.gov.cn/gzzt/bzgl/dfbzcx/202503/P020250331571806444791.pdf",
-
       "publisher": "山西省市场监督管理局",
-
       "type": "地方标准",
-
       "credibility": "A",
-
       "published_at": "2019",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F20"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_20"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_055",
-
       "name": "秋日山西4天3晚古建巡礼（小媳妇凉粉11元实测）",
-
       "url": "https://m.sohu.com/a/1032948904_122687708/",
-
       "publisher": "搜狐",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-06-06",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F20"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_20"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_056",
-
       "name": "寻味大同——不忌口、敞开吃（沙棘汁25元、沙棘糕26元实测）",
-
       "url": "http://m.toutiao.com/group/7653467575497540139/",
-
       "publisher": "今日头条",
-
       "type": "游客实测",
-
       "credibility": "C",
-
       "published_at": "2026-07-01",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F21"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_21"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_057",
-
       "name": "汾酒文化景区（门票与游览指南）",
-
       "url": "https://www.fenjiu.com.cn/journey/index.html?className=OnlineTour",
-
       "publisher": "山西杏花村汾酒集团有限责任公司",
-
       "type": "老字号官网",
-
       "credibility": "B",
-
       "published_at": "2026",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F22",
-
         "E07"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_22",
-
         "g03_ich_07"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_058",
-
       "name": "千年酒香今更浓——杏花村汾酒老作坊的活态传承",
-
       "url": "https://gxt.shanxi.gov.cn/xwdt/jrsx/202506/t20250610_9867615.shtml",
-
       "publisher": "山西省工业和信息化厅",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2025-06-10",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F22",
-
         "E07"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_22",
-
         "g03_ich_07"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_059",
-
       "name": "汾阳古韵长 满城酒香醇",
-
       "url": "https://wlt.shanxi.gov.cn/xwzx/sxdt/202608/t20260819_10202449.shtml",
-
       "publisher": "山西省文化和旅游厅",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2026-08-19",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "F22"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_22"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_060",
-
       "name": "东湖醋园开放时间与门票参考价",
-
       "url": "https://sight.qunar.com/14352",
-
       "publisher": "去哪儿",
-
       "type": "平台价格页",
-
       "credibility": "C",
-
       "published_at": "2026-08-22",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E01"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_01"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_061",
-
       "name": "【东湖醋园参观攻略2026】门票优惠、开放时间",
-
       "url": "https://www.wingontravel.com/discovery/scenic-donghu-vinegar-garden-92188",
-
       "publisher": "永安旅游",
-
       "type": "平台价格页",
-
       "credibility": "C",
-
       "published_at": "2026",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E01"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_01"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_062",
-
       "name": "解锁六味斋景区的N种打开方式（DIY价格表）",
-
       "url": "http://8.142.8.14/view-8e7f2a9ffa77414a9edd3596930bd49d-364a83da84ef44c3b58639ed53337ef5.html",
-
       "publisher": "山西太原六味斋实业有限公司",
-
       "type": "老字号官网",
-
       "credibility": "B",
-
       "published_at": "2026-09-08",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E02"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_02"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_063",
-
       "name": "景区简介（免费开放、预约电话）",
-
       "url": "http://8.142.8.14/view-8e7f2a9ffa77414a9edd3596930bd49d-641511e6432c4f839ff4a0c289c5dedd.html",
-
       "publisher": "山西太原六味斋实业有限公司",
-
       "type": "老字号官网",
-
       "credibility": "B",
-
       "published_at": "2026-09-08",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E02"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_02"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_064",
-
       "name": "AAA景区 鑫炳记非遗文化园",
-
       "url": "https://wlj.sxjz.gov.cn/lyfw/y/content_518661",
-
       "publisher": "晋中市文化和旅游局",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2024-10-28",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E03"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_03"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_065",
-
       "name": "我区新增一家3A级景区——鑫炳记非遗文化园",
-
       "url": "http://www.taigu.gov.cn/zwgk/bmxxgkml/zfzcbm/33whhlyj/fdzdgknrwlj/gzdt33whhlyj/content_16061",
-
       "publisher": "太谷区人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2024-01-04",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E03"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_03"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_066",
-
       "name": "「乐享五一 趣游太谷」（明确「鑫炳记非遗文化园无门票」）",
-
       "url": "https://www.sxjz.gov.cn/xwzx/tpxw/content_569886",
-
       "publisher": "晋中市人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-04-30",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E03"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_03"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_067",
-
       "name": "掌心摩挲千年时光 漆艺为「媒」助力产业振兴",
-
       "url": "http://news.sxrb.com/GB/314063/10366738.html",
-
       "publisher": "山西新闻网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2025-08-21",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E04"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_04"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_068",
-
       "name": "平遥 一座古城的千面风华（漆器＋牛肉「双宝」体验游）",
-
       "url": "https://www.sxjz.gov.cn/xwzx/tpxw/content_568264",
-
       "publisher": "晋中市人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2026-04-13",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E04",
-
         "E05"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_04",
-
         "g03_ich_05"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_069",
-
       "name": "平遥推光漆器：千年漆艺 匠心传承",
-
       "url": "https://wlt.shanxi.gov.cn/xwzx/sxdt/202407/t20240722_9614125.shtml",
-
       "publisher": "山西省文化和旅游厅",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2024-07-22",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E04"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_04"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_070",
-
       "name": "【3A】大同市广灵县剪纸艺术博物馆",
-
       "url": "https://www.shanxi.gov.cn/zjsx/sxfg/ajjq/202208/t20220825_7003942.shtml",
-
       "publisher": "山西省人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2022-08-25",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E06"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_06"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_071",
-
       "name": "广灵剪纸艺术博物馆（免费开放、预约方式、联系电话）",
-
       "url": "http://nb.ncha.gov.cn/museumdetail.html?msg=58eab3d24af54b3da1da2df384d0db9e&nianfen=2024",
-
       "publisher": "全国博物馆年度报告信息系统",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2024",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E06"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_06"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_072",
-
       "name": "广灵剪纸艺术博物馆增设大同馆",
-
       "url": "https://dt.sxgov.cn/content/2025-12/11/content_13548926.htm",
-
       "publisher": "黄河新闻网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2025-12-11",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E06"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_06"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_073",
-
       "name": "汾酒文化景区门票参考价与游览指南",
-
       "url": "https://sight.qunar.com/2047405565",
-
       "publisher": "去哪儿",
-
       "type": "平台价格页",
-
       "credibility": "C",
-
       "published_at": "2026-08-22",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E07"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_07"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_074",
-
       "name": "聚焦2024年山西省旅游发展大会：太原宝藏地 一面百样吃",
-
       "url": "https://www.taiyuan.gov.cn/zwyw/20240710/30142527.html",
-
       "publisher": "太原市人民政府",
-
       "type": "政府",
-
       "credibility": "A",
-
       "published_at": "2024-07-10",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E08"
-
       ],
-
       "used_by_documents": [
-
         "g03_food_23",
-
         "g03_ich_08"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_075",
-
       "name": "山西会馆：能「吃饭」的博物馆",
-
       "url": "https://wlj.taiyuan.gov.cn/wlzx1/20231108/30079726.html",
-
       "publisher": "太原市文化和旅游局",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2023-11-08",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E08"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_08"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_076",
-
       "name": "山西会馆 晋心晋菜晋味道（人均与电话）",
-
       "url": "https://www.thepaper.cn/newsDetail_forward_11597767",
-
       "publisher": "澎湃新闻",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2021-03-07",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E08"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_08"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_077",
-
       "name": "CCTV栏目组授牌山西新绛澄泥砚（研学基地、「小小制砚师」）",
-
       "url": "https://www.sxgov.cn/yaowen/content/2026-01/12/content_13564864.htm",
-
       "publisher": "黄河新闻网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-01-12",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E09"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_09"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_078",
-
       "name": "走访山西新绛非遗小院集群：一院一非遗 院院亮手艺",
-
       "url": "https://www.workercn.cn/c/2026-11-03/8931764.shtml",
-
       "publisher": "中工网",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-11-03",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E09",
-
         "E10"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_09",
-
         "g03_ich_10"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_079",
-
       "name": "全省非遗精英聚首新绛 研学互鉴共探传承新路",
-
       "url": "http://yc.sxrb.com/content/202605/22/c167907.html",
-
       "publisher": "山西新闻网运城频道",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-05-22",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E09"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_09"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_080",
-
       "name": "新绛10座特色小院串珠成链 解锁绛州古城新玩法",
-
       "url": "http://news.qq.com/rain/a/20260928A0BTQB00",
-
       "publisher": "腾讯新闻",
-
       "type": "正式媒体",
-
       "credibility": "B",
-
       "published_at": "2026-09-28",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E10"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_10"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_081",
-
       "name": "一院一非遗 院院亮手艺",
-
       "url": "http://m.toutiao.com/group/7709079167690392100/",
-
       "publisher": "运城文旅（今日头条号）",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2026-11-17",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E10"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_10"
-
       ]
-
     },
-
     {
-
       "source_id": "src_03_082",
-
       "name": "一城一味，凤临阁里的山河百鲜",
-
       "url": "http://m.toutiao.com/group/7525640992532300288/",
-
       "publisher": "大同市文化和旅游局（今日头条号）",
-
       "type": "政府·文旅局",
-
       "credibility": "A",
-
       "published_at": "2025-07-11",
-
       "collected_at": "2026-12-23",
-
       "used_by_items": [
-
         "E12"
-
       ],
-
       "used_by_documents": [
-
         "g03_ich_12"
-
       ]
-
     }
-
   ]
-
 }
