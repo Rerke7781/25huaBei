@@ -5,10 +5,12 @@ from pathlib import Path
 from .config import FILES, MODEL_DIR, REVISION
 
 
+# 通过 SHA-256 摘要确认本地模型文件完整。
 def valid(path, digest):
     return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest
 
 
+# 按固定版本下载缺失或损坏的文件，校验后再替换。
 def install():
     import requests
 

@@ -45,6 +45,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 检查模型配置与远端可用性，供健康检查展示。
 async def model_status():
     if not DEEPSEEK_API_KEY:
         return "missing"
@@ -94,6 +95,7 @@ llm = ChatOpenAI(
 
 
 # 动态生成包含当前日期的prompt
+# 把当天日期、工具和旅行提示词装配成 LangChain Agent。
 def create_agent_with_current_date():
     today = datetime.now()
     
@@ -120,6 +122,7 @@ def create_agent_with_current_date():
     )
 
 # --- API 端点 ---
+# 为各个页面路径返回同一份门户 HTML，由浏览器切换视图。
 @app.get("/")
 @app.get("/home")
 @app.get("/index")
@@ -208,6 +211,7 @@ async def get_config():
         "baidu_map_style_id": os.getenv("BAIDU_MAP_STYLE_ID", "")
     }
 
+# 读取本地 MCP 的进程归属和运行状态。
 @app.get("/api/services")
 def service_status():
     return heritage_api.services.report()
@@ -223,6 +227,7 @@ async def health_check():
             "deepseek_api_configured": bool(DEEPSEEK_API_KEY),
             "knowledge_ready": DB_PATH.exists(), "mcp_tools_loaded": len(mcp_tools)}
 
+# 在线程中执行指定检索模式，并报告实际使用的模式。
 @app.get("/api/knowledge/search")
 async def knowledge_search(q: str = "", limit: int = 5, mode: Mode = "hybrid"):
     """Search the local, versioned travel knowledge base without calling an LLM."""
@@ -238,6 +243,7 @@ class Question(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
 
 
+# 为兼容问答入口附上检索证据，模型不可用时返回本地原文。
 @app.post("/chat")
 async def chat(question: Question):
     message = question.message.strip()

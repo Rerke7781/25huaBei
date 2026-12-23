@@ -54,6 +54,7 @@ DESTINATION_PLANS = {
 }
 
 
+# 未明确目的地时，按天数和预算生成可选路线。
 def route_recommendations(catalog, days, budget):
     """Offer concrete route starters when the user has not chosen a stop."""
     days = days or 2
@@ -96,6 +97,7 @@ def edits(text, catalog, areas):
             yield names.get(word, types.get(word,word)), remove
 
 
+# 向票务 MCP 发送工具调用并提取文本结果。
 def _mcp_call(name: str, arguments: dict) -> dict:
     """Call the local streamable HTTP MCP and return its text payload."""
     payload = {"jsonrpc": "2.0", "method": "tools/call",
@@ -112,6 +114,7 @@ def _mcp_call(name: str, arguments: dict) -> dict:
     return {"text": content[0].get("text", "") if content else ""}
 
 
+# 根据出发地、到达地和日期查询站码及可选车次。
 async def fetch_train_options(pref: Preferences) -> dict:
     try:
         codes = await asyncio.to_thread(_mcp_call, "get-station-code-of-citys",
@@ -149,6 +152,7 @@ async def fetch_train_options(pref: Preferences) -> dict:
                 "detail": type(exc).__name__}
 
 
+# 合并本轮偏好，检查冲突，再按区域、时间和预算排出日程。
 async def customize(req, records):
     catalog = [dict(p, type=p.get('type','非遗体验')) for p in records]
     catalog.extend(dict(name=n,city=c,lng=x,lat=y,summary=d,price=None,
@@ -283,6 +287,7 @@ async def customize(req, records):
         else:
             targets.append(name)
     pref.avoid = list(dict.fromkeys(pref.avoid))
+    # 构建追问响应，带回已经确认的偏好和预算。
     def ask(stage, reply, suggestions):
         return dict(stage=stage, reply=reply, suggestions=suggestions,
                     preferences=pref, budget=budget)
@@ -301,6 +306,7 @@ async def customize(req, records):
         return dict(stage='duration', reply=f'记下了，目的地是{place}。为了先让你看到可执行的参考，我按两天展示一版预览。你准备玩几天？',
                     suggestions=['一天','两天','三天','你安排'], recommendations=focused or recs,
                     preferences=pref, budget=budget)
+    # 过滤用户明确排除的地点、类型和地区。
     def allowed(p):
         return not set([p['name'],p['type'],*p['city'].split('·')]).intersection(pref.avoid)
     pool = [p for p in catalog if allowed(p)]
@@ -430,6 +436,7 @@ async def customize(req, records):
 
 
 
+# 由坐标近似估算站间步行或驾车时间及单车费用。
 def estimate_leg(a,b):
     """Illustrative one-car estimate between two known points, never a live quote."""
     dx = (b['lng']-a['lng'])*cos(radians((a['lat']+b['lat'])/2))

@@ -10,6 +10,7 @@ from .config import DB_PATH
 Mode = Literal["bm25", "vector", "hybrid"]
 
 
+# 对关键词与向量候选按加权倒数排名融合。
 def fuse(sparse, dense):
     scores = {}
     for ranking, weight in ((sparse, 1.5), (dense, 1.0)):
@@ -18,6 +19,7 @@ def fuse(sparse, dense):
     return sorted(scores, key=scores.get, reverse=True)
 
 
+# 在同一数据库快照中召回并按原文去重，返回结果和实际模式。
 def retrieve(query: str, limit: int = 5, mode: Mode = "hybrid", *, strict=False):
     if mode not in ("bm25", "vector", "hybrid"):
         raise ValueError(f"Unknown retrieval mode {mode}")
@@ -52,5 +54,6 @@ def retrieve(query: str, limit: int = 5, mode: Mode = "hybrid", *, strict=False)
         return results, mode
 
 
+# 为聊天调用方提供只返回命中列表的简化接口。
 def search(query: str, limit: int = 5, mode: Mode = "hybrid") -> list[dict]:
     return retrieve(query, limit, mode)[0]

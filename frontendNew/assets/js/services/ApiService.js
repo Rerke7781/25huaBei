@@ -19,7 +19,8 @@ export class ApiService {
     }
 
     // 获取配置信息
-    async getConfig() {
+    // 获取后端配置和服务状态
+async getConfig() {
         const cacheKey = 'config';
         const cached = this.getFromCache(cacheKey);
         if (cached) return cached;
@@ -44,7 +45,8 @@ export class ApiService {
     }
 
     // AI聊天接口
-    async chat(message, options = {}) {
+    // 调用晋小遗讲解接口
+async chat(message, options = {}) {
         const requestData = {
             message,
             ...options
@@ -212,7 +214,8 @@ export class ApiService {
     }
 
     // 火车票查询
-    async queryTrainTickets(params) {
+    // 请求车票查询服务
+async queryTrainTickets(params) {
         const { departureCity, arrivalCity, departureDate, passengerType = 'adult' } = params;
         
         const message = `帮我查询从${departureCity}到${arrivalCity}，日期为${departureDate}的火车票，乘客类型：${passengerType}。`;
@@ -238,7 +241,8 @@ export class ApiService {
     }
 
     // 旅游规划
-    async planTravel(planningData) {
+    // 提交路线规划请求
+async planTravel(planningData) {
         const { budget, duration, destinations, preferences } = planningData;
         
         let message = `请帮我规划一个山西文化之旅：`;
@@ -315,7 +319,8 @@ export class ApiService {
     }
 
     // 健康检查
-    async healthCheck() {
+    // 检查后端健康状态
+async healthCheck() {
         try {
             const response = await fetch(`${this.baseURL}/api/config`);
             return response.ok;

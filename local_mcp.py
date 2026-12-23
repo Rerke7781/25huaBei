@@ -14,16 +14,19 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_URL = "http://127.0.0.1:4123/mcp"
 
 
+# 优先使用环境指定的票务地址，否则连接本地默认端口。
 def ticket_url():
     return os.getenv("TICKETS_MCP_URL") or DEFAULT_URL
 
 
 class Services:
+    # 初始化子进程登记表、服务状态和请求序号。
     def __init__(self):
         self.children = {}
         self.status = {}
         self.seq = 0
 
+    # 启动 Node 工具进程，隔离业务密钥并登记进程归属。
     def spawn(self, key, package, *args):
         folder = ROOT / "node_modules" / package
         binary = json.loads((folder / "package.json").read_text("utf8"))["bin"]
@@ -39,6 +42,7 @@ class Services:
             stderr=subprocess.DEVNULL, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         self.children[key] = child
 
+    # 经标准输入输出发送 JSON-RPC 请求，按序号匹配回复。
     def exchange(self, method, params, notify=False):
         child = self.children["thinking"]
         self.seq += 1
@@ -54,6 +58,7 @@ class Services:
                     return result["result"]
             raise EOFError
 
+    # 完成顺序思考工具的 MCP 初始化握手。
     def init_stdio(self):
         self.exchange("initialize",dict(protocolVersion="2025-03-26",capabilities={},
                       clientInfo=dict(name="jinyou",version="1")))
@@ -61,6 +66,7 @@ class Services:
         tools = self.exchange("tools/list",{})["tools"]
         self.tool_name = next(t["name"] for t in tools if "sequential" in t["name"])
 
+    # 串行访问共享的标准输入输出通道，避免多请求串线。
     async def think(self, query):
         async with self.lock:
             if self.status.get("thinking")!="managed":
@@ -74,6 +80,7 @@ class Services:
                 self.stop("thinking")
                 return "本地辅助工具不可用"
 
+    # 尝试复用已有票务服务，必要时自启并检查就绪状态。
     async def tickets(self):
         url = urlparse(ticket_url())
         if url.hostname not in ("127.0.0.1","localhost") or url.path!="/mcp":
@@ -104,11 +111,13 @@ class Services:
                 await asyncio.sleep(.2)
         raise RuntimeError("12306 MCP 未就绪")
 
+    # 按环境开关并发启动两项 MCP，单项失败时允许降级。
     async def start(self):
         self.lock = asyncio.Lock()
         if os.getenv("MCP_AUTOSTART","1")=="0":
             self.status = dict(tickets="external",thinking="disabled")
             return
+        # 为单项服务设置启动超时并清理失败进程。
         async def launch(key):
             try:
                 if key=="tickets":
@@ -122,6 +131,7 @@ class Services:
                 self.stop(key)
         await asyncio.gather(launch("thinking"),launch("tickets"))
 
+    # 终止登记的自管进程，超时后强制回收。
     def stop(self,key):
         child = self.children.pop(key,None)
         self.status[key]="unavailable"
@@ -137,10 +147,12 @@ class Services:
             if child.stdout:
                 child.stdout.close()
 
+    # 应用关闭时清理本实例启动的全部工具。
     def close(self):
         for key in list(self.children):
             self.stop(key)
 
+    # 根据子进程存活情况返回当前服务状态。
     def report(self):
         status = self.status.copy()
         for key,child in self.children.items():

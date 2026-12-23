@@ -71,6 +71,7 @@ class BookingRequest(BaseModel):
 class PaymentRequest(BaseModel):
     booking_id: int
 
+# 在一次业务操作内管理 SQLite 连接，退出时释放。
 @contextmanager
 def db() -> Iterator[sqlite3.Connection]:
     with closing(sqlite3.connect(DB_PATH)) as conn, conn:
@@ -78,6 +79,7 @@ def db() -> Iterator[sqlite3.Connection]:
         yield conn
 
 
+# 创建预约和支付记录表，保留已有业务数据。
 def init_db() -> None:
     DATA.mkdir(exist_ok=True)
     with db() as conn:
@@ -93,6 +95,7 @@ def init_db() -> None:
             amount REAL, status TEXT DEFAULT 'WAIT_BUYER_PAY', created_at TEXT, paid_at TEXT)""")
         conn.commit()
 
+# 启动时准备业务库和 MCP，退出时回收自管子进程。
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
@@ -104,6 +107,7 @@ async def lifespan(_: FastAPI):
 
 app = APIRouter()
 
+# 按城市和兴趣为旧版规划接口排序非遗项目。
 def select_items(req: PlanRequest):
     scored = []
     for item in HERITAGE:
@@ -112,10 +116,12 @@ def select_items(req: PlanRequest):
         scored.append((score, item))
     return [x[1] for x in sorted(scored, key=lambda v: v[0], reverse=True)]
 
+# 按类型筛选地点，优先使用目标城市的条目。
 def select_places(req: PlanRequest, place_type: str) -> list[dict]:
     items = [x for x in PLACES if x["type"] == place_type]
     return sorted(items, key=lambda x: 0 if req.city in ("山西","全省") or req.city in x["city"] else 1)
 
+# 为表单式规划组合每日体验、餐饮与住宿。
 def local_plan(req: PlanRequest) -> dict:
     choices = select_items(req)
     attractions = select_places(req, "旅游景区")
@@ -149,6 +155,7 @@ def local_plan(req: PlanRequest) -> dict:
     rural_impact = list(dict.fromkeys(item["rural_value"] for day in days for item in day["items"] if item.get("rural_value")))
     return {"id":f"plan-{datetime.now().strftime('%Y%m%d%H%M%S')}","title":f"{req.days}日非遗乡村共生之旅","subtitle":f"为{req.travelers}定制 · {req.pace}节奏 · 景区、课堂、美食与民宿一图串联","source":"local","days":days,"budget":{"交通":transport,"住宿":stay,"餐饮":food,"体验":culture,"机动":req.budget-transport-stay-food-culture,"total":req.budget},"categories":["非遗体验","旅游景区","当地美食","乡村民宿"],"rural_impact":rural_impact[:6],"tips":["非遗体验与民宿建议提前24小时预约","进入宗教与传统场所请遵守当地礼仪","民宿、价格、开放情况为合作候选，正式出发前以平台确认结果为准"]}
 
+# 尝试用模型补充表单式行程，失败时保留本地方案。
 async def deepseek_plan(req: PlanRequest, fallback: dict) -> dict:
     prompt = f"你是山西非遗与乡村振兴旅行规划师。请基于以下可靠候选项目生成JSON，保持fallback结构，每天必须兼顾非遗体验、沿途景区、当地美食与乡村民宿，移动顺序合理，并说明消费如何带动村民、工坊和合作社增收。不得虚构传承人、商户、开放时间或价格。需求：{req.model_dump_json(ensure_ascii=False)}。非遗候选：{json.dumps(HERITAGE,ensure_ascii=False)}。文旅候选：{json.dumps(PLACES,ensure_ascii=False)}。基础方案：{json.dumps(fallback,ensure_ascii=False)}"
     content, error = await deepseek([
@@ -165,9 +172,11 @@ async def deepseek_plan(req: PlanRequest, fallback: dict) -> dict:
     fallback["ai_error"] = error
     return fallback
 
+# 返回讲解模型的配置和临时停用状态。
 @app.get("/api/ai/status")
 def get_ai_status(): return ai_status()
 
+# 按条件筛选非遗目录，返回匹配项。
 @app.get("/api/heritage")
 def heritage(category: str | None = Query(None), city: str | None = Query(None), q: str | None = Query(None)):
     items = HERITAGE
@@ -176,15 +185,18 @@ def heritage(category: str | None = Query(None), city: str | None = Query(None),
     if q: items = [x for x in items if q.lower() in json.dumps(x, ensure_ascii=False).lower()]
     return {"items":items,"total":len(items),"demo":True}
 
+# 按项目编号查找非遗详情，未找到时返回 404。
 @app.get("/api/heritage/{heritage_id}")
 def heritage_detail(heritage_id: str):
     item = next((x for x in HERITAGE if x["id"] == heritage_id), None)
     if not item: raise HTTPException(404, "未找到该非遗项目")
     return item
 
+# 返回首页和主题路线页共用的预设路线。
 @app.get("/api/routes")
 def routes(): return {"items":ROUTES}
 
+# 按类型和城市筛选景点、餐饮及住宿候选。
 @app.get("/api/places")
 def places(place_type: str | None = Query(None), city: str | None = Query(None)):
     items = PLACES
@@ -192,6 +204,7 @@ def places(place_type: str | None = Query(None), city: str | None = Query(None))
     if city and city not in ("山西","全部"): items = [x for x in items if city in x["city"]]
     return {"items":items,"total":len(items),"notice":"民宿、价格与开放情况为合作候选，正式推荐前需完成资质和房态核验。"}
 
+# 将插入的知识问题交给讲解接口，其余消息进入行程规划。
 @app.post("/api/plan/conversation")
 async def plan_conversation(req: Conversation):
     text = req.message.strip()
@@ -207,9 +220,11 @@ async def plan_conversation(req: Conversation):
     return await customize(req, HERITAGE + PLACES)
 
 
+# 保留旧版表单式规划入口。
 @app.post("/api/plan")
 async def plan(req: PlanRequest): return await deepseek_plan(req, local_plan(req))
 
+# 结合当前展项、近期对话和检索资料生成讲解，失败时本地回答。
 @app.post("/api/chat")
 async def chat(req: ChatRequest):
     item = next((x for x in HERITAGE if x["id"] == req.heritage_id), None)
@@ -233,6 +248,7 @@ async def chat(req: ChatRequest):
         return {"answer":answer,"source":"local","voice":True,"ai_error":error}
     return {"answer":local_cultural_answer(req.message, item, safe_history),"source":"local","voice":True,"ai_error":error}
 
+# 验证预约请求后写入业务库并返回记录编号。
 @app.post("/api/bookings", status_code=201)
 def create_booking(req: BookingRequest):
     with db() as conn:
@@ -240,6 +256,7 @@ def create_booking(req: BookingRequest):
         conn.commit()
         return {"id":cur.lastrowid,"status":"待支付" if req.amount > 0 else "待确认","amount":req.amount,"payment_available":alipay_status()["configured"],"message":"预约已创建，请完成支付。" if req.amount > 0 else "免费预约已提交，等待传承人确认。"}
 
+# 核对预约金额并发起扫码预下单，复用待支付订单号。
 @app.post("/api/payments/alipay/precreate")
 def create_alipay_payment(req: PaymentRequest):
     with db() as conn:
@@ -259,6 +276,7 @@ def create_alipay_payment(req: PaymentRequest):
         result["sandbox"] = alipay_status()["sandbox"]
         return result
 
+# 向支付网关核对交易状态并同步本地记录。
 @app.get("/api/payments/{trade_no}")
 def query_payment(trade_no: str):
     try: result = alipay_query(trade_no)
@@ -270,6 +288,7 @@ def query_payment(trade_no: str):
             conn.commit()
     return result
 
+# 处理支付平台异步通知，验签后更新订单。
 @app.post("/api/payments/alipay/notify", response_class=PlainTextResponse)
 async def alipay_notify(request: Request):
     from urllib.parse import parse_qs

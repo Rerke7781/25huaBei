@@ -1,3 +1,4 @@
+# 为引用追加采集日期、时效和待核验标记。
 def source_note(hit):
     note = hit["source"]
     if hit["collected_at"]:

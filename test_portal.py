@@ -11,6 +11,7 @@ from main import app
 
 @patch.dict("os.environ", {"MCP_AUTOSTART":"0"})
 class PortalTests(unittest.TestCase):
+    # 用临时数据库检查门户入口和预约写入。
     def test_booking_and_pages(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(
             heritage_api, "DB_PATH", Path(folder) / "test.db"
@@ -28,9 +29,11 @@ class PortalTests(unittest.TestCase):
                 rows = conn.execute("SELECT item_name FROM bookings").fetchall()
             self.assertTrue(any(row["item_name"] == "剪纸测试" for row in rows))
 
+    # 检查多轮修改能保留预算、删减地点并切换城市。
     @patch("itinerary.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
     def test_follow_up(self, _):
         with TestClient(app) as client:
+            # 把上一轮的预算与偏好带入下一次测试请求。
             def ask(message, prior=None):
                 prior = prior or {}
                 response = client.post("/api/plan/conversation", json={
@@ -53,10 +56,12 @@ class PortalTests(unittest.TestCase):
             other = ask("改去大同，想看云冈石窟", last)
             self.assertTrue(all(x["city"] == "大同" for x in other["plan"]["days"][0]["items"]))
 
+    # 验证追问、插入讲解和跨区域冲突的响应。
     @patch("heritage_api.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
     @patch("itinerary.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
     def test_guide_flow(self, *_):
         with TestClient(app) as client:
+            # 模拟网页连续提交规划消息并读取响应。
             def ask(message, prior=None):
                 prior = prior or {}
                 return client.post("/api/plan/conversation", json={

@@ -7,11 +7,13 @@ from .config import ROOT
 JS = ROOT / "frontendNew" / "assets" / "js" / "data" / "shanxi-attractions.js"
 
 
+# 读取旧版景点对象中的指定字符串字段。
 def field(block: str, name: str) -> str:
     m = re.search(rf"\b{re.escape(name)}:\s*\"([^\"]*)\"", block)
     return m.group(1) if m else ""
 
 
+# 导入旧版景点与国保快照，仅显式刷新时访问官网。
 def legacy_records(refresh=False):
     text = JS.read_text(encoding="utf-8")
     records = []
@@ -57,6 +59,7 @@ def legacy_records(refresh=False):
     return records
 
 
+# 保留短文全文，将行程、预算和交通按业务单元拆分。
 def sections(doc):
     yield "body", doc["content"]
     if "route" in doc:

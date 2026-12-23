@@ -49,11 +49,13 @@ export class StateManager {
         this.middleware = [];
         
         // 从本地存储恢复状态
-        this.loadFromStorage();
+        this.// 从浏览器恢复上次状态
+loadFromStorage();
     }
 
     // 获取状态
-    getState() {
+    // 读取当前前端全局状态
+getState() {
         return { ...this.state };
     }
 
@@ -63,7 +65,8 @@ export class StateManager {
     }
 
     // 设置状态
-    setState(updates, options = {}) {
+    // 更新状态并通知订阅者
+setState(updates, options = {}) {
         const oldState = { ...this.state };
         
         // 应用中间件
@@ -77,7 +80,8 @@ export class StateManager {
         
         // 保存到本地存储
         if (!options.skipStorage) {
-            this.saveToStorage();
+            this.// 把可恢复状态保存到浏览器
+saveToStorage();
         }
         
         // 通知监听器
@@ -90,7 +94,8 @@ export class StateManager {
     }
 
     // 订阅状态变化
-    subscribe(key, callback) {
+    // 注册状态变化监听器
+subscribe(key, callback) {
         if (typeof key === 'function') {
             // 订阅所有状态变化
             callback = key;
@@ -142,7 +147,8 @@ export class StateManager {
     }
 
     // 异步操作
-    async dispatch(action) {
+    async // 按动作类型修改状态
+dispatch(action) {
         if (typeof action === 'function') {
             return await action(this);
         }

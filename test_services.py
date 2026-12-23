@@ -11,11 +11,13 @@ from local_mcp import Services
 
 @patch("itinerary.deepseek", new_callable=AsyncMock, return_value=(None,"missing_key"))
 class Routes(unittest.IsolatedAsyncioTestCase):
+    # 构造一次行程规划调用用于断言。
     async def ask(self,text,last=None):
         last=last or {}
         question=Conversation(message=text,preferences=last.get("preferences",{}),budget=last.get("budget",1000))
         return await customize(question,HERITAGE+PLACES)
 
+    # 检查预约流程。
     async def test_booking(self,_):
         with patch("itinerary._mcp_call") as rpc:
             plan=await self.ask("去太原晋祠两天")
@@ -37,6 +39,7 @@ class Routes(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(cancel["plan"]["transport"])
             self.assertEqual(rpc.call_count,2)
 
+    # 检查未指定景点时是否给出可选路线。
     async def test_no_stop_returns_rich_recommendations(self,_):
         result=await self.ask("".join(chr(x) for x in [0x5c71,0x897f,0x32,0x5929])+"???1000?")
         self.assertEqual(result["stage"],"suggestion")
@@ -45,12 +48,14 @@ class Routes(unittest.IsolatedAsyncioTestCase):
         selected=await self.ask("".join(chr(x) for x in [0x5e73,0x9065,0x53e4,0x57ce])+" 2"+chr(0x5929),result)
         self.assertEqual(selected["stage"],"ready")
 
+    # 检查查票所需的车站和日期处理。
     async def test_station_and_date(self,_):
         with patch("itinerary._mcp_call",side_effect=ConnectionError):
             result=await self.ask("从北京到太原，12月28日坐高铁，玩两天")
             self.assertEqual(result["preferences"].days,2)
             self.assertEqual(result["plan"]["transport"]["status"],"unavailable")
 
+    # 验证参考费用和交通时间的计算。
     async def test_costs(self,_):
         result=await self.ask("平遥一日游，去双林寺和平遥古城")
         self.assertIn("分钟",result["plan"]["days"][0]["items"][1]["leg"])
@@ -58,6 +63,7 @@ class Routes(unittest.IsolatedAsyncioTestCase):
 
 @unittest.skipUnless(os.getenv("RUN_MCP_TESTS"),"Local Node integration")
 class Lifecycle(unittest.IsolatedAsyncioTestCase):
+    # 检查 MCP 的启动、复用和退出清理。
     async def test_start_reuse_and_stop(self):
         with socket.socket() as sock:
             sock.bind(("127.0.0.1",0))

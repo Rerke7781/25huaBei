@@ -19,6 +19,7 @@ _AI_BLOCKED_UNTIL = 0.0
 _AI_BLOCK_REASON = ""
 
 
+# 读取并整理环境中的服务配置。
 def _secret(value_name: str, file_name: str) -> str:
     value = os.getenv(value_name, "").strip().replace("\\n", "\n")
     path = os.getenv(file_name, "").strip()
@@ -27,6 +28,7 @@ def _secret(value_name: str, file_name: str) -> str:
     return value
 
 
+# 检查模型密钥和失败冷却期，决定是否尝试在线请求。
 def ai_status() -> dict[str, Any]:
     key = os.getenv("DEEPSEEK_API_KEY", "").strip()
     if not key:
@@ -42,6 +44,7 @@ def ai_status() -> dict[str, Any]:
     return {"enabled": True, "reason": "DeepSeek 已配置，回答由模型与本地非遗资料共同生成。", "model": os.getenv("DEEPSEEK_MODEL", "deepseek-chat")}
 
 
+# 调用 DeepSeek 并将超时或鉴权等错误转为可降级的状态。
 async def deepseek(
     messages: list[dict[str, str]],
     *,
@@ -92,6 +95,7 @@ async def deepseek(
     return None, last_error
 
 
+# 结合当前项目与近期消息生成离线文化讲解。
 def local_cultural_answer(message: str, item: dict | None, history: list[dict[str, str]] | None = None) -> str:
     text = message.strip()
     context_name = item["name"] if item else "山西非遗"
@@ -121,6 +125,7 @@ def local_cultural_answer(message: str, item: dict | None, history: list[dict[st
     return core + "\n\n现场开放时间、价格和具体传承谱系可能变化，出发前请以合作方审核信息为准。"
 
 
+# 汇总支付宝配置是否完整及所用环境。
 def alipay_status() -> dict[str, Any]:
     configured = all([
         os.getenv("ALIPAY_APP_ID", "").strip(),
@@ -132,6 +137,7 @@ def alipay_status() -> dict[str, Any]:
     return {"configured": configured, "sandbox": os.getenv("ALIPAY_SANDBOX", "true").lower() == "true", "notify_enabled": bool(notify), "notice":"本地开发使用主动查询支付状态；部署公网HTTPS域名后再启用异步通知。" if not notify else "支付宝异步通知已启用。"}
 
 
+# 筛选可用于异步通知的公开回调地址。
 def _public_notify_url() -> str:
     value = os.getenv("ALIPAY_NOTIFY_URL", "").strip()
     if not value: return ""
@@ -144,6 +150,7 @@ def _public_notify_url() -> str:
     return value
 
 
+# 将配置中的密钥文本整理为 PEM 格式。
 def _pem(key: str, public: bool) -> str:
     if "BEGIN" in key:
         return key
@@ -152,6 +159,7 @@ def _pem(key: str, public: bool) -> str:
     return f"-----BEGIN {label}-----\n" + "\n".join(rows) + f"\n-----END {label}-----"
 
 
+# 为发往支付网关的参数生成签名。
 def _sign(content: str) -> str:
     from Crypto.Hash import SHA256
     from Crypto.PublicKey import RSA
@@ -160,6 +168,7 @@ def _sign(content: str) -> str:
     return base64.b64encode(pkcs1_15.new(key).sign(SHA256.new(content.encode("utf-8")))).decode()
 
 
+# 用支付宝公钥校验消息签名。
 def _verify(content: str, signature: str) -> None:
     from Crypto.Hash import SHA256
     from Crypto.PublicKey import RSA
@@ -168,6 +177,7 @@ def _verify(content: str, signature: str) -> None:
     pkcs1_15.new(key).verify(SHA256.new(content.encode("utf-8")), base64.b64decode(signature))
 
 
+# 从原始响应中截取被签名的内容，避免重新序列化改变字节。
 def _signed_response_fragment(raw: str, response_key: str) -> str:
     marker = f'"{response_key}":'
     start = raw.find(marker)
@@ -188,6 +198,7 @@ def _signed_response_fragment(raw: str, response_key: str) -> str:
     raise RuntimeError("支付宝响应格式不完整")
 
 
+# 封装支付网关请求、响应验签和业务错误处理。
 def _gateway_call(method: str, biz_content: dict[str, Any]) -> dict[str, Any]:
     response_key = method.replace(".", "_") + "_response"
     params = {
@@ -219,6 +230,7 @@ def _gateway_call(method: str, biz_content: dict[str, Any]) -> dict[str, Any]:
     return outer.get(response_key, {})
 
 
+# 将付款链接编码为可直接展示的二维码图片地址。
 def _qr_data_url(content: str) -> str:
     import qrcode
     image = qrcode.make(content)
@@ -227,6 +239,7 @@ def _qr_data_url(content: str) -> str:
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
+# 调用支付宝预下单接口生成扫码支付信息。
 def alipay_precreate(out_trade_no: str, subject: str, amount: float) -> dict[str, Any]:
     if not alipay_status()["configured"]:
         raise RuntimeError("支付宝尚未配置，请在 .env 中填写 APP_ID、应用私钥、支付宝公钥和当前网关。")
@@ -236,11 +249,13 @@ def alipay_precreate(out_trade_no: str, subject: str, amount: float) -> dict[str
     return {"trade_no": out_trade_no, "qr_code": payload["qr_code"], "qr_image": _qr_data_url(payload["qr_code"]), "amount": amount}
 
 
+# 按商户订单号向支付网关查询交易。
 def alipay_query(out_trade_no: str) -> dict[str, Any]:
     payload = _gateway_call("alipay.trade.query", {"out_trade_no":out_trade_no})
     return {"trade_status": payload.get("trade_status", "WAIT_BUYER_PAY"), "alipay_trade_no": payload.get("trade_no")}
 
 
+# 验证异步通知的签名及相关字段。
 def alipay_verify_notification(params: dict[str, str]) -> bool:
     signature = params.get("sign", "")
     if not signature or params.get("app_id") != os.getenv("ALIPAY_APP_ID", "").strip():

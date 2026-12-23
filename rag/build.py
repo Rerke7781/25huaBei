@@ -10,6 +10,7 @@ from .lexical import tokens
 from .vectors import rebuild
 
 
+# 存储原文及各个语义块，并同步写入全文索引。
 def add(conn, group, doc):
     key = doc["id"]
     conn.execute("INSERT INTO documents VALUES (?,?,?)", (key, group, json.dumps(doc, ensure_ascii=False)))
@@ -27,6 +28,7 @@ def add(conn, group, doc):
                      (cur.lastrowid, *(" ".join(tokens(t)) for t in (doc["title"], tags, content))))
 
 
+# 在同一事务中重建全文表和更新向量，失败时整体回滚。
 def build(refresh=False, vectors=True):
     records = legacy_records(refresh)
     with closing(sqlite3.connect(DB_PATH)) as conn, conn:
@@ -55,6 +57,7 @@ def build(refresh=False, vectors=True):
         print(conn.execute("SELECT count(distinct doc_id), count(*) FROM knowledge").fetchone(), DB_PATH)
 
 
+# 解析刷新快照及仅建关键词索引的命令行选项。
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")

@@ -12,6 +12,7 @@ from rag.vectors import rebuild
 
 
 class RetrievalTests(unittest.TestCase):
+    # 验证三种检索模式、父文档去重与非法参数处理。
     def test_api_modes(self):
         client = TestClient(app)
         for mode in ("bm25", "vector", "hybrid"):
@@ -24,6 +25,7 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(len(hits), len({h["doc_id"] for h in hits}))
         self.assertEqual(client.get("/api/knowledge/search?mode=bad").status_code, 422)
 
+    # 验证默认回退可见，严格评测和纯向量模式会报告错误。
     @patch("rag.vectors.rank", side_effect=FileNotFoundError)
     def test_fallback_is_explicit(self, _):
         hits, mode = retrieve("晋祠")
@@ -34,6 +36,7 @@ class RetrievalTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             retrieve("晋祠", mode="vector")
 
+    # 在内存库中检查未变块复用、删除及单块重算。
     def test_incremental_rebuild(self):
         with closing(sqlite3.connect(":memory:")) as conn:
             conn.execute("CREATE TABLE knowledge(chunk_id TEXT,title TEXT,content TEXT)")

@@ -9,6 +9,7 @@ from .model import valid
 _lock = Lock()
 
 
+# 校验本地文件，缓存分词器和 CPU 推理会话。
 @lru_cache(maxsize=1)
 def _load():
     if not all(valid(MODEL_DIR / Path(name).name, sha) for name, sha in FILES.items()):
@@ -26,6 +27,7 @@ def _load():
     return tokenizer, session
 
 
+# 批量分词，取首位词向量并归一化为 512 维浮点数组。
 def encode(texts):
     import numpy as np
 

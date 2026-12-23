@@ -5,6 +5,7 @@ from .config import DIM, INDEX_VERSION
 from .encoder import encode
 
 
+# 按块指纹和模型版本复用向量，删除失效块并批量补齐。
 def rebuild(conn, enabled):
     conn.execute("""CREATE TABLE IF NOT EXISTS embeddings(
         chunk_id TEXT PRIMARY KEY, version TEXT, fingerprint TEXT, vector BLOB NOT NULL)""")
@@ -31,6 +32,7 @@ def rebuild(conn, enabled):
     print(f"Encoded {len(pending)} changed chunks")
 
 
+# 计算查询与所有归一化块向量的余弦相似度，按降序返回。
 def rank(conn, query):
     import numpy as np
 
