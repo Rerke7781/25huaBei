@@ -205,7 +205,8 @@ async def customize(req, records):
         start = re.search(r'(?:从|由)\s*([一-鿿]{2,8}?)(?=出发|乘|坐|到|去|前往|，|,|\s|$)',text)
         if not start:
             start = re.search(r'(?:^|明天|后天|今天|[，, ])([一-鿿]{2,6}?)(?=出发|到(?:太原|平遥|大同|晋祠|云冈))',text)
-        if start and start[1] not in ('明天','后天','今天','早上','晚点','早点','上午','下午'):
+        # “每天晚点出发”等时间要求保留给排程逻辑，避免被当成出发城市。
+        if start and not re.search(r'(?:明天|后天|今天|每天|早上|晚点|早点|上午|下午|晚一点|早一点)$', start[1]):
             pref.origin = start[1].removesuffix('市')
             pref.train_requested = True
             text = text[:start.start()]+' '+text[start.end():]
@@ -257,7 +258,7 @@ async def customize(req, records):
         pref.slow = True
     elif re.search('紧凑|充实|多安排',text):
         pref.slow = False
-    if re.search('晚点出发|睡懒觉|不早起|不起早|晚出发',text):
+    if re.search('晚一点出发|晚点出发|睡懒觉|不早起|不起早|晚出发',text):
         pref.late = True
     elif '早出发' in text:
         pref.late = False
@@ -390,6 +391,12 @@ async def customize(req, records):
     missing = [p['name'] for p in chosen if p['name'] not in used]
     total = sum(item['cost'] or 0 for d in timeline for item in d['items'])
     reply = f"按人均 {budget} 元安排了 {days} 天，"+' → '.join(dict.fromkeys(d['title'] for d in timeline))+'。'
+    if pref.avoid:
+        reply += '已排除' + '、'.join(pref.avoid) + '。'
+    if pref.slow:
+        reply += f'慢游模式每天最多安排 {limit} 站。'
+    if pref.late:
+        reply += '有行程的日期从 11:00 开始游览。'
     if any(not d['items'] for d in timeline):
         reply += '部分日期没有更多匹配地点，已留作自由活动。'
     if missing:

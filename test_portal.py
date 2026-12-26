@@ -56,6 +56,36 @@ class PortalTests(unittest.TestCase):
             other = ask("改去大同，想看云冈石窟", last)
             self.assertTrue(all(x["city"] == "大同" for x in other["plan"]["days"][0]["items"]))
 
+    @patch("itinerary.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
+    def test_follow_up_departure_time(self, _):
+        with TestClient(app) as client:
+            state = {}
+            for message in ("从太原到开封旅游三天", "只做旅游攻略，人均预算改成900元",
+                            "去掉开封鼓楼夜市，节奏慢一点", "每天晚点出发"):
+                response = client.post("/api/plan/conversation", json={
+                    "message": message, "budget": state.get("budget", 1200),
+                    "preferences": state.get("preferences", {})})
+                self.assertEqual(response.status_code, 200)
+                state = response.json()
+                if message.startswith("从太原"):
+                    self.assertEqual(state["preferences"]["origin"], "太原")
+                    self.assertEqual(state["stage"], "transport")
+                else:
+                    self.assertEqual(state["stage"], "ready")
+                    self.assertEqual(state["budget"], 900)
+                self.assertEqual(state["preferences"]["areas"], ["开封"])
+                self.assertEqual(state["preferences"]["days"], 3)
+            self.assertIsNone(state["preferences"]["origin"])
+            self.assertFalse(state["preferences"]["train_requested"])
+            self.assertTrue(state["preferences"]["slow"])
+            self.assertTrue(state["preferences"]["late"])
+            self.assertEqual(len(state["plan"]["days"]), 3)
+            for day in state["plan"]["days"]:
+                self.assertEqual(day["title"], "开封")
+                self.assertLessEqual(len(day["items"]), 2)
+                self.assertEqual(day["items"][0]["time"], "11:00")
+                self.assertNotIn("开封鼓楼夜市", [p["name"] for p in day["items"]])
+
     # 验证追问、插入讲解和跨区域冲突的响应。
     @patch("heritage_api.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
     @patch("itinerary.deepseek", new_callable=AsyncMock, return_value=(None, "missing_key"))
