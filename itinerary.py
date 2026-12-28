@@ -51,6 +51,15 @@ DESTINATION_PLANS = {
         ('\u5f00\u5c01\u9f13\u697c\u591c\u5e02', 114.3498, 34.7953, '\u54c1\u5c1d\u9c7c\u9999\u8089\u4e1d\u3001\u9ec4\u7130\u9c7c\u7b49\u5f00\u5c01\u98ce\u5473', 120),
         ('\u5305\u516c\u7960', 114.3385, 34.7862, '\u4e86\u89e3\u5305\u516c\u4f20\u8bf4\u4e0e\u5b8b\u4ee3\u5ec9\u653f\u6587\u5316', 40),
     ]
+    , '\u5927\u540c': [
+        ('\u4e91\u5188\u77f3\u7a9f', 113.1343, 40.1123, '\u5317\u9b4f\u7687\u5bb6\u77f3\u7a9f\uff0c\u91cd\u70b9\u770b\u6619\u8000\u4e94\u7a9f\u548c\u7b2c20\u7a9f\uff0c\u9884\u75592\u81f33\u5c0f\u65f6', 120),
+        ('\u534e\u4e25\u5bfa', 113.2988, 40.0945, '\u5927\u540c\u53e4\u57ce\u5185\u7684\u8fbd\u91d1\u4f5b\u6559\u5efa\u7b51\uff0c\u91cd\u70b9\u53c2\u89c2\u5927\u96c4\u5b9d\u6bbf', 50),
+        ('\u5584\u5316\u5bfa', 113.2927, 40.0912, '\u53e4\u57ce\u5185\u8fbd\u91d1\u5bfa\u9662\uff0c\u9002\u5408\u4e0e\u534e\u4e25\u5bfa\u540c\u65e5\u6f2b\u6e38', 40),
+        ('\u5927\u540c\u53e4\u57ce\u5899', 113.3002, 40.0931, '\u508d\u665a\u6f2b\u6b65\u53e4\u57ce\u5899\uff0c\u51fa\u53d1\u524d\u6838\u5bf9\u5f00\u653e\u548c\u767b\u57ce\u65f6\u95f4', 30),
+        ('\u5927\u540c\u535a\u7269\u9986', 113.2916, 40.0879, '\u4e86\u89e3\u4e91\u4e2d\u5730\u533a\u5386\u53f2\u548c\u5317\u9b4f\u6587\u5316\uff0c\u9884\u75592\u5c0f\u65f6', 0),
+        ('\u5927\u540c\u767e\u82b1\u70e7\u9ea6', 113.2960, 40.0960, '\u54c1\u5c1d\u5927\u540c\u5730\u65b9\u98ce\u5473\uff0c\u4ef7\u683c\u4e3a\u53c2\u8003\u503c', 42),
+        ('\u5927\u540c\u9f13\u697c', 113.3000, 40.0968, '\u53e4\u57ce\u4e2d\u5fc3\u5730\u6807\uff0c\u9002\u5408\u4e0e\u534e\u4e25\u5bfa\u3001\u5584\u5316\u5bfa\u540c\u65e5\u6f2b\u6b65', 0),
+    ]
 }
 
 
@@ -354,13 +363,15 @@ async def customize(req, records):
     for i in range(days):
         region = regions[i*len(regions)//days]
         anchors = [p for p in chosen if p['city']==region and p['name'] not in used]
-        nearby = [p for p in pool if p['city']==region and p not in chosen and p['name'] not in used
+        chosen_names = {x['name'] for x in chosen}
+        nearby = [p for p in pool if p['city']==region and p['name'] not in chosen_names and p['name'] not in used
                   and p['type']!='乡村民宿']
         nearby.sort(key=lambda p:(p['type'] not in pref.stops,p['type']=='当地美食'))
         count = max(1,sum(regions[j*len(regions)//days]==region for j in range(i,days)))
-        take = min(limit,(len(anchors)+count-1)//count)
+        daily_limit = 2 if i == 0 and pref.origin and pref.train_requested else limit
+        take = min(daily_limit,(len(anchors)+count-1)//count)
         picks = anchors[:take]
-        slots = min(limit-take, (len(nearby)+count-1)//count)
+        slots = min(daily_limit-take, (len(nearby)+count-1)//count)
         for option in nearby:
             if slots <= 0:
                 break
@@ -382,7 +393,8 @@ async def customize(req, records):
         if meal:
             picks.remove(meal)
             picks.insert(1,meal)
-        minute = (11 if pref.late else 9)*60
+        # 首日包含跨城交通时，按抵达后的下午开始安排，避免把车程和景点重叠。
+        minute = (14 if i == 0 and pref.origin and pref.train_requested else (11 if pref.late else 9))*60
         items = []
         for p in picks:
             used.add(p['name'])
@@ -422,7 +434,7 @@ async def customize(req, records):
 
     route = ' → '.join(regions)
     transport = await fetch_train_options(pref) if pref.train_requested and pref.origin and pref.travel_date else None
-    if pref.train_requested and transport and transport.get('status') == 'ok':
+    if pref.train_requested and transport and transport.get('status') == 'ok' and transport.get('trains'):
         tips.insert(0, f"已查询 {pref.travel_date} 的 {pref.origin} → {pref.train_destination} 车次，余票和票价以购票时为准。")
     elif pref.train_requested:
         tips.insert(0, transport.get('message', '车票暂时无法查询，请稍后重试。') if transport else '车票暂时无法查询，请稍后重试。')
