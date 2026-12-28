@@ -2,6 +2,12 @@
 cd /d "%~dp0"
 call "%USERPROFILE%\anaconda3\condabin\conda.bat" activate jinyou
 if errorlevel 1 goto failed
+if not exist "rag\build.py" (
+  echo [ERROR] 当前目录不是新版项目，缺少 rag\build.py。
+  echo 请先在项目目录执行 git pull origin main。
+  pause
+  exit /b 1
+)
 python -m rag.model
 if errorlevel 1 goto lexical
 python -m rag.build

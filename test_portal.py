@@ -69,7 +69,9 @@ class PortalTests(unittest.TestCase):
                 state = response.json()
                 if message.startswith("从太原"):
                     self.assertEqual(state["preferences"]["origin"], "太原")
-                    self.assertEqual(state["stage"], "transport")
+                    # 首轮已给出路线和天数，先返回完整攻略，车票在后续动作中查询。
+                    self.assertEqual(state["stage"], "ready")
+                    self.assertTrue(state.get("plan", {}).get("days"))
                 else:
                     self.assertEqual(state["stage"], "ready")
                     self.assertEqual(state["budget"], 900)

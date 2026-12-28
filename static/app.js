@@ -20,6 +20,8 @@ function showView(id, push=true){
   if(push && id!==currentView()) history.pushState(null,'',id==='home'?'/':'/'+id);
   $$('.view').forEach(v=>v.classList.toggle('active',v.id===id));
   $$('.nav-link').forEach(v=>v.classList.toggle('active',v.dataset.view===id));
+  // 规划页使用左侧唯一对话区，避免全局浮窗遮挡右侧攻略。
+  if(id==='planner') closeChat();
   window.scrollTo({top:0,behavior:'smooth'});
 
 }

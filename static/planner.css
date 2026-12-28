@@ -54,11 +54,16 @@
 .leg{display:block;margin:6px 0;font-size:12px}
 #planner.active{display:block}
 #planner .planner-shell{grid-template-columns:minmax(320px,365px) minmax(0,1fr)}
+#planner .planner-shell{grid-template-columns:minmax(390px,0.42fr) minmax(0,0.58fr);gap:0;max-width:1480px;margin:0 auto;align-items:start}
+#planner-form{min-height:calc(100vh - 190px);display:flex;flex-direction:column;border-right:1px solid var(--line);background:rgba(255,253,248,.58)}
+#trip-log{flex:1;min-height:360px;max-height:none;padding:14px 0}
+#planner-result{max-height:calc(100vh - 190px);overflow:auto;padding:28px 5vw 70px;background:#faf7f0}
+body:has(#planner.active) #chat-panel{display:none!important}
 #planner .planner-intro{padding:24px 5vw}
 #planner .planner-intro h1{font-size:30px;margin:6px 0}
 #planner .planner-intro br{display:none}
 #planner .planner-intro p{margin:0}
 #planner-result .budget-bar{grid-template-columns:repeat(3,1fr)}
 @media(max-width:1100px){.train-list{grid-template-columns:1fr}}
-@media(max-width:800px){#planner .planner-shell{display:block}#planner-result{max-height:none;padding:14px}}
+@media(max-width:800px){#planner .planner-shell{display:block}#planner-form{min-height:auto;border-right:0}#trip-log{min-height:260px;max-height:360px}#planner-result{max-height:none;padding:14px}}
 @media print{#planner-result{max-height:none;overflow:visible}.journey-actions,.rail-link{display:none}}

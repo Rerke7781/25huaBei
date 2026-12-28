@@ -171,6 +171,7 @@ async def customize(req, records):
     if not text:
         return {'reply':'想去哪里？可以先告诉我一个景点。'}
     route_match = re.search(r'(?:\u4ece|\u7531)\s*([\u4e00-\u9fff]{2,8})\s*(?:\u5230|\u53bb|\u524d\u5f80)\s*([\u4e00-\u9fff]{2,12})', text)
+    route_in_this_turn = bool(route_match)
     if route_match:
         pref.origin = route_match.group(1).removesuffix('\u5e02')
         pref.train_destination = route_match.group(2).removesuffix('\u5e02')
@@ -184,6 +185,9 @@ async def customize(req, records):
     day_match = re.search(r'(\d+)\s*[\u5929\u65e5]|([\u4e00\u4e8c\u4e24\u4e09\u56db\u4e94\u516d\u4e03])\s*[\u5929\u65e5]', text)
     if day_match:
         pref.days = int(day_match.group(1)) if day_match.group(1) else {'\u4e00':1,'\u4e8c':2,'\u4e24':2,'\u4e09':3,'\u56db':4,'\u4e94':5,'\u516d':6,'\u4e03':7}[day_match.group(2)]
+    # 信息已经足够形成路线时，默认先给三天完整方案，减少串行追问。
+    if pref.days is None and (route_in_this_turn or re.search('帮我规划|直接生成|做个攻略|安排一下', text)):
+        pref.days = 3
     if '\u660e\u5929' in text:
         pref.travel_date = (date.today() + timedelta(days=1)).isoformat()
     elif '\u540e\u5929' in text:
@@ -333,13 +337,15 @@ async def customize(req, records):
         area = regions[0].split('·')
         pref.train_destination = area[-1] if area[0] in ('晋中','山西') else area[0]
         pref.waiting_origin = not pref.origin
-        if not pref.origin:
+        # 首轮已经说清路线时先生成攻略，车次信息稍后补充。
+        if not pref.origin and not route_in_this_turn:
             return ask('transport','去'+pref.train_destination+'的车票，从哪个城市出发？可直接回复城市名。',
                        ['从北京出发','从西安出发','只做旅游攻略'])
         if pref.origin==pref.train_destination:
             pref.waiting_origin = True
-            return ask('transport','出发地和目的地相同，需要换一个出发城市吗？',['只做旅游攻略'])
-        if not pref.travel_date or pref.travel_date < date.today().isoformat():
+            if not route_in_this_turn:
+                return ask('transport','出发地和目的地相同，需要换一个出发城市吗？',['只做旅游攻略'])
+        if (not pref.travel_date or pref.travel_date < date.today().isoformat()) and not route_in_this_turn:
             return ask('transport',f'{pref.origin}到{pref.train_destination}，哪天出发？请给出有效的未来日期或今天。',
                        ['今天','明天','后天','只做旅游攻略'])
     # Reserve the cost of requested stops before adding optional visits.
@@ -415,7 +421,7 @@ async def customize(req, records):
         tips.append(f'已知费用超出人均预算 {total-budget} 元。')
 
     route = ' → '.join(regions)
-    transport = await fetch_train_options(pref) if pref.train_requested else None
+    transport = await fetch_train_options(pref) if pref.train_requested and pref.origin and pref.travel_date else None
     if pref.train_requested and transport and transport.get('status') == 'ok':
         tips.insert(0, f"已查询 {pref.travel_date} 的 {pref.origin} → {pref.train_destination} 车次，余票和票价以购票时为准。")
     elif pref.train_requested:
